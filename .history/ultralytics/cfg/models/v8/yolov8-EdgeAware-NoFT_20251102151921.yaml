@@ -1,0 +1,52 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware-NoFT: 保留边缘特征，移除傅里叶分支
+# 
+# 保留模块:
+#   - OptimizedGSCNN_edge (边缘特征提取)
+#   - EdgeFusion (边缘特征融合)
+# 
+# 移除模块:
+#   - FourierFittingLayer (傅里叶拟合)
+#   - FTInfer (傅里叶推理头)
+
+# Parameters
+nc: 8  # number of classes
+scales:
+  n: [0.33, 0.25, 1024]
+
+# YOLOv8-EdgeAware-NoFT backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, OptimizedGSCNN_edge, [3, 16, 6, 2]]  # 0: 保留边缘提取模块
+  - [-1, 1, Conv, [32, 3, 2]]  # 1-P2/4
+  - [-1, 1, C2f, [32, True]]
+  - [-1, 1, Conv, [64, 3, 2]]  # 3-P3/8
+  - [-1, 2, C2f, [64, True]]
+  - [-1, 1, Conv, [128, 3, 2]]  # 5-P4/16
+  - [-1, 2, C2f, [128, True]]
+  - [-1, 1, Conv, [256, 3, 2]]  # 7-P5/32
+  - [-1, 1, C2f, [256, True]]
+  # 移除 FourierFittingLayer
+  - [8, 1, EdgeFusion, [256, 256, 128, False]]  # 9: 保留边缘融合
+  - [-1, 1, SPPF, [256, 5]]  # 10
+
+# YOLOv8-EdgeAware-NoFT head
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 6], 1, Concat, [1]]  # cat backbone P4
+  - [-1, 1, C2f, [128]]  # 13
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 4], 1, Concat, [1]]  # cat backbone P3
+  - [-1, 1, C2f, [64]]  # 16 (P3/8-small)
+
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [[-1, 13], 1, Concat, [1]]  # cat head P4
+  - [-1, 1, C2f, [128]]  # 19 (P4/16-medium)
+
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 10], 1, Concat, [1]]  # cat head P5
+  - [-1, 1, C2f, [256]]  # 22 (P5/32-large)
+
+  - [[16, 19, 22], 1, Detect, [nc]]  # 23: 只有Detect头，移除FTInfer
+

@@ -1,0 +1,150 @@
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=8.6797, mean=0.2042
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+      1/150      15.3G      4.217      5.547      4.183          0          0          0         90        640:  98%|█████████▊| 297/302 [05:14<00:05,  1.05s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 301
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 21.5312]
+  Mean: 0.1082, Std: 0.6689
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1262, 1.0000]
+  Mean: 0.4819, Std: 0.1599
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 5.3248]
+  Mean: 0.4154, Std: 0.5709
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 21.5312]
+  attention输出 range: [0.0267, 0.7300]
+  attention mean: 0.4417
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 2.5296]
+  Mean: 0.1830, Std: 0.2562
+  裁剪后 range: [0.0000, 2.5296]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 21.5312]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 13.6443]
+    Mean: 0.3227, Std: 0.6375
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 21.5312]
+  Residual mean: 0.1082, std: 0.6689
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 21.5312]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 20.85%
+  边缘特征占比(实际): 24.72%
+  混合后 range: [-0.2229, 17.2188]
+  混合后 mean: 0.1511, std: 0.5674
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 17.2188]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 17.2188]
+  裁剪后 range: [-0.2229, 10.0000]
+  裁剪率: 0.01%
+  最终输出 range: [-0.2229, 10.0000] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      1/150      15.3G      4.215      5.543      4.182          0          0          0        116        640:  99%|█████████▊| 298/302 [05:15<00:04,  1.05s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=300, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 300 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=19.5625, mean=0.1030, std=0.6729
+  边缘特征:               min=0.0000, max=4.7438, std=0.5705
+  edge_attention:        min=0.0294, max=0.6611, mean=0.4407
+  weighted_edge(裁剪后): min=0.0000, max=2.4080, std=0.2552
+    → 边缘贡献比 = 37.93% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6323
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=10.0000, mean=0.1477, std=0.5635
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（10.00 ≤ 15）
+  ✅ 输出std正常（0.5635 < 4.0）
+  ✅ 输出mean正常（0.1477接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=300, batch_size=16, 平均attention权重=0.4407
+      1/150      15.3G      4.208      5.539       4.18          0          0          0         51        640:  99%|█████████▉| 300/302 [05:17<00:02,  1.04s/it]
+🔍 [Fourier Loss Debug - Batch 301]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: False
+   - fg_mask.sum(): 581
+   - fourier_xy_loss: 0.000000
+   - fourier_coef_loss: 0.000000
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 10.0
+   ⚡ Weighted Fourier Total: 0.000000
+   📊 Detection loss total: 215.917130
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.4759, cls=10.6094, dfl=2.4095
+      1/150      15.3G      4.204      5.535      4.176          0          0          0         76        640: 100%|██████████| 302/302 [05:20<00:00,  1.06s/it]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/38 [00:00<?, ?it/s]
+================================================================================
+ℹ️  [EdgeFusion输入防御] 检测到异常大值 [验证模式]
+================================================================================
+  原因: 验证时EMA模型的BatchNorm统计量与训练时不同
+  输入x范围: [-0.28, 24.08]
+  防御措施: 裁剪到[-12, 12]保护检测头
+  说明: 这是EMA+BatchNorm的正常现象，不影响训练
+================================================================================
+
+✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=1.0, ft_coef_weight=10.0, n_loop=8, cm=启用
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 0
+   - 使用统一TAL匹配 ✅
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/38 [00:01<?, ?it/s]
+Traceback (most recent call last):
+  File "train_edge_fourier.py", line 58, in <module>
+    main()
+  File "train_edge_fourier.py", line 44, in main
+    model.train(
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/model.py", line 796, in train
+    self.trainer.train()
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 211, in train
+    self._do_train(world_size)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 443, in _do_train
+    self.metrics, self.fitness = self.validate()
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 639, in validate
+    metrics = self.validator(self)
+  File "/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/validator.py", line 219, in __call__
+    self.loss += model.loss(batch, preds)[1]
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/nn/tasks.py", line 344, in loss
+    return self.criterion(preds, batch)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/utils/end_to_end_fourier_loss_improved.py", line 271, in __call__
+    pred_distri, pred_scores = torch.cat([xi.view(detection_feats[0].shape[0], self.no, -1) for xi in detection_feats], 2).split(
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/utils/end_to_end_fourier_loss_improved.py", line 271, in <listcomp>
+    pred_distri, pred_scores = torch.cat([xi.view(detection_feats[0].shape[0], self.no, -1) for xi in detection_feats], 2).split(
+RuntimeError: shape '[12, 72, -1]' is invalid for input of size 111132

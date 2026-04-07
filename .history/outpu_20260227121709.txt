@@ -1,0 +1,76 @@
+✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+  ⚠️  从bbox生成矩形傅里叶系数（第1次）
+      文件: NVR-09_Trim_new_Trim-2494_jpg.rf.30128f483b24546d9a3a9002b28e21cd.ft
+      原因: .ft文件不存在
+  ⚠️  从bbox生成矩形傅里叶系数（第2次）
+      文件: NVR-09_Trim_new_Trim-2500_jpg.rf.4be45f1cd496198cc4643b9fe4b186d9.ft
+      原因: .ft文件不存在
+  ⚠️  从bbox生成矩形傅里叶系数（第3次）
+      文件: NVR-09_Trim_new_Trim-2504_jpg.rf.2447d8c755251bb244fa2321d8aee18f.ft
+      原因: .ft文件不存在
+train: Fourier: 4189 from .ft files, 640 generated from bbox
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3871.8±559.9 MB/s, size: 111.3 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/valid/labels.cache... 1184 images, 1 backgrounds, 0 corrupt: 100%|██████████| 1185/1185 [00:00<?, ?it/s]
+val: Loading Fourier coefficients (ft_coef=4)...
+val: Fourier: 1184 from .ft files, 1 generated from bbox
+Plotting labels to runs/train/yolo11n-edge-fourier9/labels.jpg... 
+optimizer: 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically... 
+optimizer: SGD(lr=0.01, momentum=0.9) with parameter groups 159 weight(decay=0.0), 181 weight(decay=0.0005), 182 bias(decay=0.0)
+Image sizes 640 train, 640 val
+Using 4 dataloader workers
+Logging results to runs/train/yolo11n-edge-fourier9
+Starting training for 150 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+  0%|          | 0/302 [00:00<?, ?it/s]✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=1.0, ft_coef_weight=10.0, n_loop=8, cm=启用
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+
+🎯 [统一Fourier Loss]:
+   - fg_mask shape: torch.Size([16, 8400])
+   - fg_mask正样本数: 676
+   - fourier_targets shape: torch.Size([154, 19])
+   - anchor_points shape: torch.Size([8400, 2])
+
+🔍 [维度匹配调试]:
+   - fg_mask原始: torch.Size([16, 8400])
+   - fg_mask扩展后: torch.Size([16, 25200])
+   - all_ft_preds: torch.Size([16, 25200, 18])
+   - ✅ 维度匹配: 25200 == 25200
+  0%|          | 0/302 [00:02<?, ?it/s]
+Traceback (most recent call last):
+  File "train_edge_fourier.py", line 58, in <module>
+    main()
+  File "train_edge_fourier.py", line 44, in main
+    model.train(
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/model.py", line 796, in train
+    self.trainer.train()
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 211, in train
+    self._do_train(world_size)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 390, in _do_train
+    loss, self.loss_items = self.model(batch)
+  File "/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/nn/tasks.py", line 118, in forward
+    return self.loss(x, *args, **kwargs)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/nn/tasks.py", line 357, in loss
+    return self.criterion(preds, batch)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/utils/end_to_end_fourier_loss_improved.py", line 327, in __call__
+    fourier_xy_loss, fourier_coef_loss = self._compute_fourier_loss_unified(
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/utils/end_to_end_fourier_loss_improved.py", line 482, in _compute_fourier_loss_unified
+    ft_targets_b = fourier_targets[ft_mask_b]  # [num_gt_b, ft_length]
+IndexError: The shape of the mask [73] at index 0 does not match the shape of the indexed tensor [154, 19] at index 0

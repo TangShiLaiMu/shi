@@ -1,0 +1,71 @@
+# YOLO11s + EdgeFusion + FTInfer（边缘增强 + 傅里叶轮廓双头）
+#
+# 基础架构：官方 YOLO11s（C3k2 + C2PSA + SPPF）
+# 与 yolo11n-Edge-Fourier.yaml 架构完全相同
+# 区别：scales 中使用 s=[0.50, 0.50, 1024]（width_mult=0.50，是 n 的 2 倍宽度）
+#       guess_model_scale() 从文件名提取 's' 自动应用 s 档缩放
+#
+# 参数对比：
+#   yolo11n-Edge-Fourier：~3.5M params（width_mult=0.25）
+#   yolo11s-Edge-Fourier：~12M params（width_mult=0.50，约 3.4x）
+#
+
+# ===== 基础参数 =====
+nc: 7       # 类别数（与 safe.yaml 一致：7类PPE）
+ft_num: 4   # 傅里叶系数阶数（4阶=18维；与现有.ft文件对齐）
+
+lamda: 1.2  # FTInfer 内部频率滤波器参数
+d0: 2.2
+ec: 0.1
+
+scales:
+  n: [0.50, 0.25, 1024]   # YOLO11n  ~2.6M params
+  s: [0.50, 0.50, 1024]   # YOLO11s  ~9.4M params  ← 本文件激活此档
+  m: [0.50, 1.00,  512]
+  l: [1.00, 1.00,  512]
+  x: [1.00, 1.50,  512]
+
+# ===== Backbone =====
+backbone:
+  # 层0：OptimizedGSCNN_edge 替代标准 Conv[64,3,2]，P1/2
+  - [-1, 1, OptimizedGSCNN_edge, [64, 3, 2]]    # 0-P1/2
+  - [-1, 1, Conv, [128, 3, 2]]                   # 1-P2/4
+  - [-1, 2, C3k2, [256, False, 0.25]]            # 2
+  - [-1, 1, Conv, [256, 3, 2]]                   # 3-P3/8
+  - [-1, 2, C3k2, [512, False, 0.25]]            # 4  P3特征 ← neck引用
+  - [-1, 1, Conv, [512, 3, 2]]                   # 5-P4/16
+  - [-1, 2, C3k2, [512, True]]                   # 6  P4特征 ← neck引用
+  - [-1, 1, Conv, [1024, 3, 2]]                  # 7-P5/32
+  - [-1, 2, C3k2, [1024, True]]                  # 8  P5原始特征
+  # EdgeFusion：将 global_state 边缘融合进 P5
+  - [8,  1, EdgeFusion, [1024, 128, True]]        # 9  EdgeFusion(P5+边缘)
+  - [-1, 1, SPPF, [1024, 5]]                     # 10 SPPF
+  - [-1, 2, C2PSA, [1024]]                       # 11 C2PSA（注意力）
+
+# ===== Head =====
+head:
+  # ---------- FPN Neck（上采样 + C3k2）----------
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 12
+  - [[-1, 6], 1, Concat, [1]]                    # 13  cat P4(层6)
+  - [-1, 2, C3k2, [512, False]]                  # 14  head P4 ← 层19引用
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 15
+  - [[-1, 4], 1, Concat, [1]]                    # 16  cat P3(层4)
+  - [-1, 2, C3k2, [256, False]]                  # 17  P3/8-small 共享特征
+
+  - [-1, 1, Conv, [256, 3, 2]]                   # 18
+  - [[-1, 14], 1, Concat, [1]]                   # 19  cat head P4(层14)
+  - [-1, 2, C3k2, [512, False]]                  # 20  P4/16-medium 共享特征
+
+  - [-1, 1, Conv, [512, 3, 2]]                   # 21
+  - [[-1, 11], 1, Concat, [1]]                   # 22  cat head P5(C2PSA=层11)
+  - [-1, 2, C3k2, [1024, True]]                  # 23  P5/32-large 共享特征
+
+  # ---------- 特征分离（FTInfer 专用）----------
+  - [17, 1, Conv, [256, 1]]                      # 24  P3-FT
+  - [20, 1, Conv, [512, 1]]                      # 25  P4-FT
+  - [23, 1, Conv, [1024, 1]]                     # 26  P5-FT
+
+  # ---------- 双头输出 ----------
+  - [[17, 20, 23], 1, Detect, [nc]]              # 27  标准检测头
+  - [[24, 25, 26], 1, FTInfer, [nc, ft_num]]     # 28  傅里叶轮廓头

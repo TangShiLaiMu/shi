@@ -1,0 +1,52 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware 但禁用EdgeFusion
+# 保留OptimizedGSCNN_edge但移除EdgeFusion融合
+
+# Parameters
+nc: 8  # number of classes
+scales: # model compound scaling constants
+  n: [0.33, 0.25, 1024]
+
+# YOLOv8-EdgeAware backbone (无EdgeFusion)
+backbone:
+  # Edge feature extraction (保留，但不使用其边缘特征)
+  - [-1, 1, OptimizedGSCNN_edge, [64, 3, 2]]  # 0-P1/2
+  
+  # Standard YOLOv8 backbone
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]   # 4-P3
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6-P4
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8-P5
+  
+  # ❌ 移除EdgeFusion - 直接连接到SPPF
+  - [-1, 1, SPPF, [1024, 5]]    # 9
+
+# YOLOv8 head
+head:
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 6], 1, Concat, [1]]  # cat backbone P4
+  - [-1, 3, C2f, [512]]  # 12
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, Concat, [1]]  # cat backbone P3
+  - [-1, 3, C2f, [256]]  # 15 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [[-1, 12], 1, Concat, [1]]  # cat head P4
+  - [-1, 3, C2f, [512]]  # 18 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [[-1, 9], 1, Concat, [1]]  # cat head P5
+  - [-1, 3, C2f, [1024]]  # 21 (P5/32-large)
+
+  - [[15, 18, 21], 1, Detect, [nc]]  # Detect(P3, P4, P5)
+
+
+
+
+
+

@@ -1,0 +1,15 @@
+ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+  ⚠️  从bbox生成矩形傅里叶系数（第1次）
+      文件: NVR-09_Trim_new_Trim-2494_jpg.rf.30128f483b24546d9a3a9002b28e21cd.ft
+      原因: .ft文件不存在
+  ⚠️  从bbox生成矩形傅里叶系数（第2次）
+      文件: NVR-09_Trim_new_Trim-2500_jpg.rf.4be45f1cd496198cc4643b9fe4b186d9.ft
+      原因: .ft文件不存在
+  ⚠️  从bbox生成矩形傅里叶系数（第3次）
+      文件: NVR-09_Trim_new_Trim-2504_jpg.rf.2447d8c755251bb244fa2321d8aee18f.ft
+      原因: .ft文件不存在

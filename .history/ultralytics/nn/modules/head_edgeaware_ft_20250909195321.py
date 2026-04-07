@@ -1,0 +1,220 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+"""边缘感知傅里叶检测头模块"""
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import math
+from typing import List, Tuple, Union, Dict
+
+# 导入全局状态管理
+from ultralytics.nn.modules.network.global_state import global_state
+# 导入基础模块
+from .conv import Conv
+from .block import DFL
+from ultralytics.utils.tal import make_anchors, dist2bbox
+# 导入形状感知分类器
+from .fourier_shape_classifier import ShapeAwareClassifier, get_fourier_coeffs_from_global_state
+
+class EdgeAwareFTDetect(nn.Module):
+    """
+    边缘感知傅里叶检测头
+    结合EdgeAwareDetect和FTDetect的优势，同时输出边界框和傅里叶系数
+    """
+    dynamic = False
+    export = False
+    shape = None
+    anchors = torch.empty(0)
+    strides = torch.empty(0)
+
+    def __init__(self, nc=80, ft_coef=8, ec=0.3, edge_ch=64, ch: Tuple[int, ...]=(), inplace=True):
+        """
+        初始化边缘感知傅里叶检测头
+        
+        Args:
+            nc (int): 类别数量
+            ft_coef (int): 傅里叶系数组数 
+            ec (float): 傅里叶系数缩放因子
+            edge_ch (int): 边缘特征通道数
+            ch (tuple): 输入特征图通道列表
+            inplace (bool): 原位操作标志
+        """
+        super().__init__()
+        self.nc = nc
+        self.nl = len(ch)
+        self.ft_coef = ft_coef
+        self.ft_length = 2 + 4 * ft_coef  # 中心点 + 傅里叶系数长度
+        self.edge_ch = edge_ch
+        self.ec = ec
+        self.inplace = inplace
+        
+        # 回归分支参数
+        self.reg_max = 16
+        self.no_bbox = self.reg_max * 4  # 边界框输出通道
+        self.no_ft = self.ft_length  # 傅里叶系数输出通道
+        self.no_total = self.no_bbox + self.no_ft + nc  # 总输出通道
+        
+        self.stride = torch.zeros(self.nl)
+        
+        # 构建预测分支
+        self.cv_bbox = nn.ModuleList()  # 边界框预测分支
+        self.cv_ft = nn.ModuleList()    # 傅里叶系数预测分支  
+        self.cv_cls = nn.ModuleList()   # 类别预测分支
+        
+        for i in range(self.nl):
+            # 融合输入通道数
+            combined_ch = ch[i] + self.edge_ch
+            
+            # 边界框回归分支
+            bbox_hidden = max(16, ch[i] // 4, self.reg_max * 4)
+            self.cv_bbox.append(nn.Sequential(
+                Conv(combined_ch, bbox_hidden, 3),
+                Conv(bbox_hidden, bbox_hidden, 3),
+                nn.Conv2d(bbox_hidden, self.no_bbox, 1)
+            ))
+            
+            # 傅里叶系数预测分支
+            ft_hidden = max(16, ch[i] // 4)
+            self.cv_ft.append(nn.Sequential(
+                Conv(combined_ch, ft_hidden, 3),
+                Conv(ft_hidden, ft_hidden, 3), 
+                nn.Conv2d(ft_hidden, self.no_ft, 1)
+            ))
+            
+            # 类别预测分支
+            cls_hidden = max(ch[i], min(self.nc, 100))
+            self.cv_cls.append(nn.Sequential(
+                Conv(combined_ch, cls_hidden, 3),
+                Conv(cls_hidden, cls_hidden, 3),
+                nn.Conv2d(cls_hidden, self.nc, 1)
+            ))
+        
+        # DFL模块
+        self.dfl = DFL(self.reg_max) if self.reg_max > 1 else nn.Identity()
+        
+        # 错误计数
+        self._error_count = 0
+        self._max_errors = 5
+
+    def forward(self, x: List[torch.Tensor]) -> Union[List[torch.Tensor], Tuple]:
+        """
+        前向传播
+        
+        Args:
+            x: 来自backbone的特征图列表
+            
+        Returns:
+            训练模式: 原始输出列表
+            推理模式: (bbox, fourier_coeffs, cls, raw_outputs)
+        """
+        shape = x[0].shape
+        outputs = []
+        
+        # 获取边缘特征
+        edge_features = global_state.get_edge_features()
+        
+        if edge_features is None:
+            if self._error_count < self._max_errors:
+                print(f"警告 (EdgeAwareFTDetect): 未找到边缘特征，使用零填充")
+                self._error_count += 1
+            # 创建零填充边缘特征
+            dummy_edge = torch.zeros(shape[0], self.edge_ch, shape[2], shape[3],
+                                   device=x[0].device, dtype=x[0].dtype)
+        else:
+            dummy_edge = None
+        
+        # 处理每个尺度的特征图
+        for i in range(self.nl):
+            xi = x[i]
+            xi_shape = xi.shape
+            
+            # 准备边缘特征
+            if edge_features is not None:
+                current_edge = edge_features
+                # 设备和类型匹配
+                if current_edge.device != xi.device:
+                    current_edge = current_edge.to(device=xi.device)
+                if current_edge.dtype != xi.dtype:
+                    current_edge = current_edge.to(dtype=xi.dtype)
+                    
+                # 尺寸调整
+                if current_edge.shape[2:] != xi_shape[2:]:
+                    current_edge = F.interpolate(
+                        current_edge, size=xi_shape[2:], 
+                        mode='bilinear', align_corners=False
+                    )
+            else:
+                # 调整零填充特征尺寸
+                if dummy_edge.shape[2:] != xi_shape[2:]:
+                    dummy_edge = F.interpolate(
+                        dummy_edge, size=xi_shape[2:],
+                        mode='bilinear', align_corners=False
+                    )
+                current_edge = dummy_edge
+            
+            # 特征融合
+            try:
+                combined_xi = torch.cat([xi, current_edge], dim=1)
+            except RuntimeError as e:
+                print(f"特征融合失败: {e}")
+                combined_xi = torch.cat([xi, torch.zeros_like(current_edge)], dim=1)
+            
+            # 分支预测
+            pred_bbox = self.cv_bbox[i](combined_xi)  # [B, reg_max*4, H, W]
+            pred_ft = self.cv_ft[i](combined_xi)      # [B, ft_length, H, W] 
+            pred_cls = self.cv_cls[i](combined_xi)    # [B, nc, H, W]
+            
+            # 拼接所有预测结果
+            outputs.append(torch.cat((pred_bbox, pred_ft, pred_cls), 1))
+        
+        # 释放边缘特征引用
+        if edge_features is not None:
+            global_state.release_reference()
+        
+        if self.training:
+            return outputs
+        else:
+            # 推理模式后处理
+            if self.dynamic or self.shape != shape:
+                self.anchors, self.strides = (x.transpose(0, 1) for x in make_anchors(outputs, self.stride, 0.5))
+                self.shape = shape
+            
+            # 重整形和拼接
+            outputs_reshaped = [o.view(shape[0], -1, o.shape[-1] * o.shape[-2]) for o in outputs]
+            pred_cat = torch.cat(outputs_reshaped, 2)
+            
+            # 分离不同类型的预测
+            bbox_pred, ft_pred, cls_pred = pred_cat.split([self.no_bbox, self.no_ft, self.nc], 1)
+            
+            # 解码边界框
+            dbox = dist2bbox(self.dfl(bbox_pred), self.anchors.unsqueeze(0), xywh=True, dim=1)
+            dbox *= self.strides
+            
+            # 处理傅里叶系数
+            # 中心点坐标缩放
+            ft_pred[:, 0:2, :] = ft_pred[:, 0:2, :] * self.strides
+            # 傅里叶系数缩放  
+            ft_pred[:, 2:, :] = ft_pred[:, 2:, :] * self.strides * self.ec
+            
+            return dbox, ft_pred, cls_pred, outputs
+
+    def bias_init(self):
+        """初始化偏置"""
+        if hasattr(self, 'stride') and self.stride.max() > 0:
+            for i in range(self.nl):
+                # 类别偏置初始化
+                prior_prob = 0.01
+                bias_value = -math.log((1 - prior_prob) / prior_prob)
+                cls_conv = self.cv_cls[i][-1]
+                if hasattr(cls_conv, 'bias') and cls_conv.bias is not None:
+                    nn.init.constant_(cls_conv.bias, bias_value)
+                
+                # 边界框偏置初始化
+                bbox_conv = self.cv_bbox[i][-1]
+                if hasattr(bbox_conv, 'bias') and bbox_conv.bias is not None:
+                    nn.init.constant_(bbox_conv.bias, 1.0)
+                    
+                # 傅里叶系数偏置初始化为0
+                ft_conv = self.cv_ft[i][-1]
+                if hasattr(ft_conv, 'bias') and ft_conv.bias is not None:
+                    nn.init.constant_(ft_conv.bias, 0.0)

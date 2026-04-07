@@ -1,0 +1,7 @@
+# 停掉当前训练
+pkill -f train_edge_fourier.py
+
+# 重新启动（lr0降低5倍，不再剧烈震荡）
+cd /root/autodl-tmp/ultralytics-main/yolov11
+python train_edge_fourier.py
+echo "重启完成，PID: $!"

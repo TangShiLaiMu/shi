@@ -1,0 +1,108 @@
+# 完整的傅里叶检测数据集配置
+# 用于YOLOv8傅里叶检测模型训练
+
+# 数据集根目录（使用绝对路径）
+path: C:/Users/Administrator/Desktop/ultralytics-main/datasets
+
+# 训练和验证数据文件
+train: train.txt
+val: val.txt
+
+# 测试数据（可选）
+test: val.txt
+
+# 类别数量和名称
+nc: 3  # 类别数量
+names: ['hat', 'person', 'dog']  # 类别名称
+
+# 傅里叶检测特定配置
+ft_coef: 10      # 傅里叶系数项数，影响形状描述的精度
+lamda: 1.0       # 形状/频域约束超参数，控制形状一致性
+d0: 2.0          # 与lamda配套的超参数，用于频域约束
+ec: 0.3          # 系数缩放基线偏置，影响傅里叶系数的稳定性
+
+# 高级傅里叶配置（可选）
+fourier_config:
+  # 傅里叶变换参数
+  num_points: 100        # 轮廓采样点数
+  normalize_coeffs: true # 是否归一化傅里叶系数
+  use_phase: false       # 是否使用相位信息
+  
+  # 损失函数权重
+  lambda_ft: 1.0         # 傅里叶损失权重
+  lambda_shape: 0.5      # 形状损失权重
+  lambda_freq: 0.3       # 频域损失权重
+  
+  # 训练参数
+  ft_lr_multiplier: 1.0  # 傅里叶参数学习率倍数
+  warmup_ft_epochs: 5    # 傅里叶参数预热轮数
+
+# 数据增强配置（傅里叶检测友好）
+augmentation:
+  hsv_h: 0.015          # HSV色调增强
+  hsv_s: 0.7            # HSV饱和度增强
+  hsv_v: 0.4            # HSV亮度增强
+  degrees: 0.0          # 旋转角度（傅里叶检测建议设为0）
+  translate: 0.1        # 平移
+  scale: 0.5            # 缩放
+  shear: 0.0            # 剪切（傅里叶检测建议设为0）
+  perspective: 0.0      # 透视变换（傅里叶检测建议设为0）
+  flipud: 0.0           # 上下翻转概率
+  fliplr: 0.5           # 左右翻转概率
+  mosaic: 1.0           # 马赛克增强概率
+  mixup: 0.0            # 混合增强概率（傅里叶检测建议设为0）
+
+# 训练配置
+training:
+  epochs: 100            # 训练轮数
+  batch_size: 16         # 批次大小
+  image_size: 640        # 图像尺寸
+  device: 0              # 设备ID（0表示GPU）
+  
+  # 优化器配置
+  optimizer: 'auto'      # 优化器类型
+  lr0: 0.01             # 初始学习率
+  lrf: 0.01             # 最终学习率
+  momentum: 0.937        # 动量
+  weight_decay: 0.0005   # 权重衰减
+  
+  # 学习率调度
+  warmup_epochs: 3.0     # 预热轮数
+  warmup_momentum: 0.8   # 预热动量
+  warmup_bias_lr: 0.1    # 预热偏置学习率
+  
+  # 损失函数权重
+  box: 7.5               # 边界框损失权重
+  cls: 0.5               # 分类损失权重
+  dfl: 1.5               # DFL损失权重
+  pose: 12.0             # 姿态损失权重
+  kobj: 2.0              # 关键点目标损失权重
+  
+  # 其他参数
+  label_smoothing: 0.0   # 标签平滑
+  nbs: 64                # 标称批次大小
+  overlap_mask: false    # 掩膜重叠
+  mask_ratio: 4          # 掩膜下采样比率
+  dropout: 0.0           # Dropout概率
+
+# 验证配置
+validation:
+  val: true              # 是否进行验证
+  plots: true            # 是否生成图表
+  save_txt: false        # 是否保存文本结果
+  save_conf: false       # 是否保存置信度
+  save_crop: false       # 是否保存裁剪结果
+  
+# 输出配置
+output:
+  project: 'runs'        # 项目名称
+  name: 'standard_detection'  # 实验名称
+  exist_ok: true         # 是否覆盖现有实验
+  save_period: -1        # 保存周期（-1表示只保存最佳和最新）
+  
+# 注释说明
+# 1. ft_coef: 傅里叶系数项数，数值越大形状描述越精确，但计算量也越大
+# 2. lamda和d0: 控制傅里叶系数的约束强度，影响训练的稳定性
+# 3. ec: 系数缩放参数，影响傅里叶系数的数值范围
+# 4. 傅里叶检测对几何变换敏感，建议减少旋转、剪切等变换
+# 5. 确保数据集路径正确，train.txt和val.txt文件存在

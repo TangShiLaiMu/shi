@@ -1,0 +1,85 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware with Fourier (Dual-Head Design, YOLOv5-FT Style)
+# 
+# 🔧 双头分离设计 (完全模仿 YOLOv5-FT)
+# ✅ Detect头: 标准目标检测 (bbox + classes)
+# ✅ FTInfer头: 傅里叶系数预测 (center_offset + fourier_coeffs)
+# ✅ 无梯度冲突，训练稳定
+# ✅ 推理时分别处理两个头的输出
+
+# Parameters
+nc: 8  # number of classes
+ft_num: 4  # number of Fourier terms (for FTInfer head)
+
+# YOLOv5-FT 风格参数
+lamda: 1.2  # 傅里叶损失权重
+d0: 2.2     # 归一化参数
+ec: 0.3     # 傅里叶系数缩放因子
+
+scales:
+  n: [0.33, 0.25, 1024]
+  s: [0.33, 0.50, 1024]
+  m: [0.67, 0.75, 768]
+  l: [1.00, 1.00, 512]
+  x: [1.00, 1.25, 512]
+
+# YOLOv8-EdgeAware backbone
+backbone:
+  # Edge feature extraction
+  - [-1, 1, OptimizedGSCNN_edge, [64, 6, 2]]  # 0-P1/2
+  
+  # Standard YOLOv8 backbone
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]   # 4-P3
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6-P4
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8-P5
+  
+  # Edge feature fusion
+  - [8, 1, EdgeFusion, [1024, 128, False]]  # 9
+  
+  # SPPF
+  - [-1, 1, SPPF, [1024, 5]]  # 10
+
+# YOLOv8-EdgeAware head (Dual-Head Design - 完全独立的双Neck！)
+head:
+  # ========== Path 1: Detect的Neck (用于标准检测) ==========
+  - [10, 1, nn.Upsample, [None, 2, 'nearest']]  # 11
+  - [[-1, 6], 1, Concat, [1]]  # 12: cat backbone P4
+  - [-1, 3, C2f, [512]]  # 13
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 14
+  - [[-1, 4], 1, Concat, [1]]  # 15: cat backbone P3
+  - [-1, 3, C2f, [256]]  # 16 (P3/8-small) - Detect用
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 17
+  - [[-1, 13], 1, Concat, [1]]  # 18: cat head P4
+  - [-1, 3, C2f, [512]]  # 19 (P4/16-medium) - Detect用
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 20
+  - [[-1, 10], 1, Concat, [1]]  # 21: cat head P5
+  - [-1, 3, C2f, [1024]]  # 22 (P5/32-large) - Detect用
+
+  # ========== Path 2: FTInfer的独立Neck (用于傅里叶预测) ==========
+  # 🔴 关键：从layer 13分叉，构建完全独立的neck！
+  - [13, 1, nn.Upsample, [None, 2, 'nearest']]  # 23: FTInfer分支从13开始
+  - [[-1, 4], 1, Concat, [1]]  # 24: cat backbone P3
+  - [-1, 3, C2f, [256]]  # 25 (P3/8-small) - FTInfer用
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 26
+  - [[-1, 13], 1, Concat, [1]]  # 27: cat head P4
+  - [-1, 3, C2f, [512]]  # 28 (P4/16-medium) - FTInfer用
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 29
+  - [[-1, 10], 1, Concat, [1]]  # 30: cat head P5
+  - [-1, 3, C2f, [1024]]  # 31 (P5/32-large) - FTInfer用
+
+  # ========== 双头输出（完全独立！） ==========
+  - [[16, 19, 22], 1, Detect, [nc]]  # 32: Detect头使用Path 1的特征
+  - [[25, 28, 31], 1, FTInfer, [nc, ft_num]]  # 33: FTInfer头使用Path 2的独立特征
+  # ✅ 现在两个head的梯度完全隔离！
+
+

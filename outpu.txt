@@ -1,0 +1,1041 @@
+               Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  63%|██████▎   | 27/43 [00:31<00:18,  1.17s/it]
+🔍 [Fourier Loss Debug - Batch 71]:
+   - fg_mask.sum(): 449
+   - fourier_xy_loss:   0.061240  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.188983  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017200
+   📊 Detection sum   (per-img): 12.421725  [box=0.4264 cls=10.7676 dfl=1.2277]
+   📈 Fourier / Total ratio (per-img): 0.14%  [目标 4-6%，两者均已 ×batch_size=32]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  86%|████████▌ | 37/43 [00:43<00:06,  1.16s/it]
+🔍 [Fourier Loss Debug - Batch 81]:
+   - fg_mask.sum(): 1593
+   - fourier_xy_loss:   0.030150  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.479893  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.012336
+   📊 Detection sum   (per-img): 6.728143  [box=0.3086 cls=4.9898 dfl=1.4297]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=32]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 43/43 [00:50<00:00,  1.16s/it]
+                   all       1365       4471      0.404      0.155     0.0908     0.0361
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/291 [00:00<?, ?it/s]/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/autograd/__init__.py:200: UserWarning: upsample_bilinear2d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /opt/conda/conda-bld/pytorch_1678402421473/work/aten/src/ATen/Context.cpp:71.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      3/250      16.1G      2.834      3.294      2.488    0.03819     0.7016    0.01656         93        640:   3%|▎         | 8/291 [00:09<05:22,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 591]:
+   - fg_mask.sum(): 625
+   - fourier_xy_loss:   0.030522  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.691658  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014547
+   📊 Detection sum   (per-img): 8.674458  [box=0.3820 cls=6.5539 dfl=1.7385]
+   📈 Fourier / Total ratio (per-img): 0.17%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.822      3.271      2.464    0.03631     0.7093    0.01617         72        640:   5%|▌         | 16/291 [00:18<05:13,  1.14s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=600, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 600 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=21.1562, mean=0.1265, std=0.6611
+  边缘特征:               min=0.0000, max=4.3124, std=0.5913
+  edge_attention:        min=0.0694, max=0.6890, mean=0.4270
+  weighted_edge(裁剪后): min=0.0000, max=2.2129, std=0.2569
+    → 边缘贡献比 = 38.86% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6489
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=10.0000, mean=0.1652, std=0.5614
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（10.00 ≤ 15）
+  ✅ 输出std正常（0.5614 < 4.0）
+  ✅ 输出mean正常（0.1652接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=600, batch_size=16, 平均attention权重=0.4270
+      3/250      16.1G      2.811      3.261      2.434    0.03627      0.696    0.01603         89        640:   6%|▌         | 18/291 [00:20<05:09,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 601]:
+   - fg_mask.sum(): 982
+   - fourier_xy_loss:   0.040636  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.841171  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.018571
+   📊 Detection sum   (per-img): 8.626721  [box=0.3538 cls=6.7146 dfl=1.5584]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.787      3.285      2.413    0.03631     0.6746    0.01582         71        640:  10%|▉         | 28/291 [00:31<04:59,  1.14s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #700 [训练模式]
+================================================================================
+  输入shape: torch.Size([16, 3, 640, 640])
+  输入范围: min=0.0000, max=1.0000, mean=0.4301
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 700
+================================================================================
+  融合特征统计:
+    Shape: (16, 128, 80, 80)
+    Range: [0.1339, 1.0000]
+    Mean: 0.4824
+    Std: 0.1609
+    Has NaN: False
+    Has Inf: False
+    Requires grad: True
+
+  输入特征统计:
+    res1_ds range: [0.0000, 42.6562]
+    res4 range: [0.0000, 69.3125]
+    shape_feat_ds range: [0.5000, 0.9009]
+================================================================================
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=14.7188, mean=0.2908
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+
+🔍 [Fourier Loss Debug - Batch 611]:
+   - fg_mask.sum(): 652
+   - fourier_xy_loss:   0.034104  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.565758  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014184
+   📊 Detection sum   (per-img): 8.653737  [box=0.3776 cls=6.6655 dfl=1.6107]
+   📈 Fourier / Total ratio (per-img): 0.16%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.788      3.286      2.413    0.03624     0.6709    0.01577         74        640:  10%|▉         | 29/291 [00:33<04:57,  1.14s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 701
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 15.5781]
+  Mean: 0.1335, Std: 0.6567
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1453, 1.0000]
+  Mean: 0.4822, Std: 0.1637
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 4.5181]
+  Mean: 0.4200, Std: 0.5923
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 15.5781]
+  attention输出 range: [0.0704, 0.6924]
+  attention mean: 0.4282
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 2.1822]
+  Mean: 0.1793, Std: 0.2574
+  裁剪后 range: [0.0000, 2.1822]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 15.5781]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 14.6251]
+    Mean: 0.3286, Std: 0.6472
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.01%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 15.5781]
+  Residual mean: 0.1335, std: 0.6567
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 15.5781]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 21.29%
+  边缘特征占比(实际): 24.87%
+  混合后 range: [-0.2229, 13.2588]
+  混合后 mean: 0.1725, std: 0.5596
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 13.2588]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 13.2588]
+  裁剪后 range: [-0.2229, 10.0000]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 10.0000] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      3/250      16.1G      2.789      3.298      2.417    0.03616     0.6761     0.0158         98        640:  13%|█▎        | 38/291 [00:43<04:48,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 621]:
+   - fg_mask.sum(): 886
+   - fourier_xy_loss:   0.034521  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.570065  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014331
+   📊 Detection sum   (per-img): 8.830629  [box=0.3991 cls=6.7840 dfl=1.6475]
+   📈 Fourier / Total ratio (per-img): 0.16%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.822      3.328      2.447    0.03648     0.6749    0.01587        107        640:  16%|█▋        | 48/291 [00:54<04:35,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 631]:
+   - fg_mask.sum(): 952
+   - fourier_xy_loss:   0.043958  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.672095  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017711
+   📊 Detection sum   (per-img): 9.053422  [box=0.3639 cls=7.0428 dfl=1.6467]
+   📈 Fourier / Total ratio (per-img): 0.20%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.803      3.316      2.445    0.03642      0.683    0.01593         73        640:  20%|█▉        | 58/291 [01:06<04:27,  1.15s/it]
+🔍 [Fourier Loss Debug - Batch 641]:
+   - fg_mask.sum(): 533
+   - fourier_xy_loss:   0.027810  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.689543  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.013848
+   📊 Detection sum   (per-img): 10.323183  [box=0.3836 cls=8.1625 dfl=1.7771]
+   📈 Fourier / Total ratio (per-img): 0.13%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.797      3.329      2.447    0.03631      0.688    0.01596         76        640:  23%|██▎       | 68/291 [01:17<04:14,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 651]:
+   - fg_mask.sum(): 876
+   - fourier_xy_loss:   0.034307  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.607038  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014647
+   📊 Detection sum   (per-img): 8.737007  [box=0.3867 cls=6.6659 dfl=1.6845]
+   📈 Fourier / Total ratio (per-img): 0.17%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.795      3.324      2.447    0.03619     0.6914    0.01596        126        640:  27%|██▋       | 78/291 [01:29<04:03,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 661]:
+   - fg_mask.sum(): 756
+   - fourier_xy_loss:   0.032419  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.643846  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014543
+   📊 Detection sum   (per-img): 8.171421  [box=0.3612 cls=6.2586 dfl=1.5516]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.788      3.312      2.443    0.03582     0.6916    0.01587         68        640:  30%|███       | 88/291 [01:40<03:51,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 671]:
+   - fg_mask.sum(): 1006
+   - fourier_xy_loss:   0.032503  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.857750  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016703
+   📊 Detection sum   (per-img): 8.348063  [box=0.3511 cls=6.3634 dfl=1.6336]
+   📈 Fourier / Total ratio (per-img): 0.20%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.773      3.285      2.423    0.03583     0.6862    0.01582         99        640:  34%|███▎      | 98/291 [01:51<03:39,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 681]:
+   - fg_mask.sum(): 895
+   - fourier_xy_loss:   0.034289  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.597387  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014546
+   📊 Detection sum   (per-img): 7.030214  [box=0.3243 cls=5.4041 dfl=1.3018]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.765       3.27       2.41    0.03573     0.6819    0.01575         76        640:  37%|███▋      | 108/291 [02:03<03:27,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 691]:
+   - fg_mask.sum(): 791
+   - fourier_xy_loss:   0.027265  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.724047  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014057
+   📊 Detection sum   (per-img): 8.205633  [box=0.3335 cls=6.3722 dfl=1.5000]
+   📈 Fourier / Total ratio (per-img): 0.17%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.757      3.254      2.401    0.03563       0.68    0.01571         94        640:  40%|███▉      | 116/291 [02:12<03:19,  1.14s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=700, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 700 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=13.5391, mean=0.1465, std=0.6382
+  边缘特征:               min=0.0000, max=4.8474, std=0.5913
+  edge_attention:        min=0.0928, max=0.7969, mean=0.5449
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.3275
+    → 边缘贡献比 = 51.33% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6429
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=10.0000, mean=0.1848, std=0.5439
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（10.00 ≤ 15）
+  ✅ 输出std正常（0.5439 < 4.0）
+  ✅ 输出mean正常（0.1848接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=700, batch_size=16, 平均attention权重=0.5449
+      3/250      16.1G      2.754      3.248      2.398    0.03555     0.6798    0.01569        117        640:  41%|████      | 118/291 [02:14<03:17,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 701]:
+   - fg_mask.sum(): 649
+   - fourier_xy_loss:   0.030349  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.542834  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.013015
+   📊 Detection sum   (per-img): 7.917274  [box=0.3569 cls=6.0699 dfl=1.4904]
+   📈 Fourier / Total ratio (per-img): 0.16%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.753      3.252      2.401    0.03536     0.6758     0.0156         93        640:  44%|████▍     | 128/291 [02:25<03:05,  1.14s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #800 [训练模式]
+================================================================================
+  输入shape: torch.Size([16, 3, 640, 640])
+  输入范围: min=0.0000, max=1.0000, mean=0.4661
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 800
+================================================================================
+  融合特征统计:
+    Shape: (16, 128, 80, 80)
+    Range: [0.1370, 1.0000]
+    Mean: 0.4824
+    Std: 0.1620
+    Has NaN: False
+    Has Inf: False
+    Requires grad: True
+
+  输入特征统计:
+    res1_ds range: [0.0000, 34.2812]
+    res4 range: [0.0000, 64.7500]
+    shape_feat_ds range: [0.5000, 0.9004]
+================================================================================
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=14.8984, mean=0.2993
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+
+🔍 [Fourier Loss Debug - Batch 711]:
+   - fg_mask.sum(): 673
+   - fourier_xy_loss:   0.034060  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.779930  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016314
+   📊 Detection sum   (per-img): 7.810344  [box=0.3678 cls=5.8860 dfl=1.5565]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.753      3.249      2.401    0.03535     0.6766     0.0156         80        640:  44%|████▍     | 129/291 [02:26<03:03,  1.13s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 801
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 18.3281]
+  Mean: 0.1398, Std: 0.6416
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1433, 1.0000]
+  Mean: 0.4824, Std: 0.1630
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 4.4358]
+  Mean: 0.4153, Std: 0.5948
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 18.3281]
+  attention输出 range: [0.1436, 0.8398]
+  attention mean: 0.5645
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 2.6175]
+  Mean: 0.2343, Std: 0.3424
+  裁剪后 range: [0.0000, 2.6175]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 18.3281]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 13.2571]
+    Mean: 0.3514, Std: 0.6411
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 18.3281]
+  Residual mean: 0.1398, std: 0.6416
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 18.3281]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 21.77%
+  边缘特征占比(实际): 30.89%
+  混合后 range: [-0.2229, 15.7720]
+  混合后 mean: 0.1821, std: 0.5430
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 15.7720]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 15.7720]
+  裁剪后 range: [-0.2229, 10.0000]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 10.0000] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      3/250      16.1G      2.743      3.237       2.39    0.03545     0.6745    0.01561         82        640:  47%|████▋     | 138/291 [02:37<02:53,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 721]:
+   - fg_mask.sum(): 558
+   - fourier_xy_loss:   0.031178  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.577020  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.013565
+   📊 Detection sum   (per-img): 8.338256  [box=0.3639 cls=6.4076 dfl=1.5668]
+   📈 Fourier / Total ratio (per-img): 0.16%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G       2.74      3.228      2.386    0.03529     0.6759    0.01558        121        640:  51%|█████     | 148/291 [02:48<02:42,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 731]:
+   - fg_mask.sum(): 842
+   - fourier_xy_loss:   0.034425  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.645505  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.015061
+   📊 Detection sum   (per-img): 7.054233  [box=0.3391 cls=5.3614 dfl=1.3537]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.731       3.22      2.377    0.03543     0.6762    0.01562         97        640:  54%|█████▍    | 158/291 [03:00<02:31,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 741]:
+   - fg_mask.sum(): 839
+   - fourier_xy_loss:   0.033155  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.801222  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016301
+   📊 Detection sum   (per-img): 7.928040  [box=0.3525 cls=6.0709 dfl=1.5047]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.726      3.215      2.372     0.0353     0.6759    0.01559        103        640:  58%|█████▊    | 168/291 [03:11<02:20,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 751]:
+   - fg_mask.sum(): 770
+   - fourier_xy_loss:   0.036540  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.748092  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016616
+   📊 Detection sum   (per-img): 7.348350  [box=0.3262 cls=5.5225 dfl=1.4996]
+   📈 Fourier / Total ratio (per-img): 0.23%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.716      3.199      2.364    0.03537      0.677    0.01561         55        640:  61%|██████    | 178/291 [03:23<02:08,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 761]:
+   - fg_mask.sum(): 1088
+   - fourier_xy_loss:   0.039147  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.636276  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016150
+   📊 Detection sum   (per-img): 7.639934  [box=0.3378 cls=5.8351 dfl=1.4670]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.709      3.188      2.362    0.03528     0.6769    0.01559         92        640:  65%|██████▍   | 188/291 [03:34<01:57,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 771]:
+   - fg_mask.sum(): 500
+   - fourier_xy_loss:   0.033863  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.874359  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017209
+   📊 Detection sum   (per-img): 7.512766  [box=0.3240 cls=5.8105 dfl=1.3783]
+   📈 Fourier / Total ratio (per-img): 0.23%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.704      3.184      2.357    0.03531     0.6793    0.01562         67        640:  68%|██████▊   | 198/291 [03:45<01:46,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 781]:
+   - fg_mask.sum(): 560
+   - fourier_xy_loss:   0.030830  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.910684  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016814
+   📊 Detection sum   (per-img): 8.389729  [box=0.3966 cls=6.1599 dfl=1.8332]
+   📈 Fourier / Total ratio (per-img): 0.20%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.696      3.175      2.349    0.03525     0.6833    0.01565        106        640:  71%|███████▏  | 208/291 [03:57<01:36,  1.16s/it]
+🔍 [Fourier Loss Debug - Batch 791]:
+   - fg_mask.sum(): 520
+   - fourier_xy_loss:   0.036496  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.528524  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014409
+   📊 Detection sum   (per-img): 8.303339  [box=0.3873 cls=6.3872 dfl=1.5288]
+   📈 Fourier / Total ratio (per-img): 0.17%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.695      3.174      2.347    0.03532     0.6792    0.01562        117        640:  74%|███████▍  | 216/291 [04:06<01:25,  1.14s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=800, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 800 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=15.2891, mean=0.1383, std=0.6450
+  边缘特征:               min=0.0000, max=5.0403, std=0.5871
+  edge_attention:        min=0.3147, max=0.8784, mean=0.5869
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.3482
+    → 边缘贡献比 = 53.98% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6428
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=10.0000, mean=0.1812, std=0.5464
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（10.00 ≤ 15）
+  ✅ 输出std正常（0.5464 < 4.0）
+  ✅ 输出mean正常（0.1812接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=800, batch_size=16, 平均attention权重=0.5869
+      3/250      16.1G      2.695      3.175      2.344    0.03528     0.6782     0.0156         54        640:  75%|███████▍  | 218/291 [04:08<01:23,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 801]:
+   - fg_mask.sum(): 795
+   - fourier_xy_loss:   0.032362  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.835112  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016442
+   📊 Detection sum   (per-img): 8.238934  [box=0.3095 cls=6.5259 dfl=1.4034]
+   📈 Fourier / Total ratio (per-img): 0.20%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G       2.69      3.173       2.34     0.0352     0.6801     0.0156         91        640:  78%|███████▊  | 228/291 [04:20<01:11,  1.14s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #900 [训练模式]
+================================================================================
+  输入shape: torch.Size([16, 3, 640, 640])
+  输入范围: min=0.0000, max=1.0000, mean=0.4073
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 900
+================================================================================
+  融合特征统计:
+    Shape: (16, 128, 80, 80)
+    Range: [0.1366, 1.0000]
+    Mean: 0.4822
+    Std: 0.1631
+    Has NaN: False
+    Has Inf: False
+    Requires grad: True
+
+  输入特征统计:
+    res1_ds range: [0.0000, 30.8438]
+    res4 range: [0.0000, 42.3125]
+    shape_feat_ds range: [0.5000, 0.9004]
+================================================================================
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=11.8203, mean=0.2974
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+
+🔍 [Fourier Loss Debug - Batch 811]:
+   - fg_mask.sum(): 730
+   - fourier_xy_loss:   0.036957  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.816266  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017402
+   📊 Detection sum   (per-img): 8.252297  [box=0.3341 cls=6.3296 dfl=1.5886]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G       2.69      3.173       2.34    0.03521     0.6807    0.01561         85        640:  79%|███████▊  | 229/291 [04:21<01:11,  1.15s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 901
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 14.4688]
+  Mean: 0.1442, Std: 0.6411
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1493, 1.0000]
+  Mean: 0.4824, Std: 0.1652
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 4.7787]
+  Mean: 0.4148, Std: 0.5882
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 14.4688]
+  attention输出 range: [0.3147, 0.8926]
+  attention mean: 0.6016
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 3.2088]
+  Mean: 0.2493, Std: 0.3582
+  裁剪后 range: [0.0000, 3.0000]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 14.4688]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 12.2070]
+    Mean: 0.3419, Std: 0.6522
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 14.4688]
+  Residual mean: 0.1442, std: 0.6411
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 14.4688]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 21.88%
+  边缘特征占比(实际): 31.96%
+  混合后 range: [-0.2229, 12.9590]
+  混合后 mean: 0.1837, std: 0.5457
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 12.9590]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 12.9590]
+  裁剪后 range: [-0.2229, 10.0000]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 10.0000] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      3/250      16.1G      2.683       3.17      2.334    0.03504     0.6818    0.01558         92        640:  82%|████████▏ | 238/291 [04:31<01:00,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 821]:
+   - fg_mask.sum(): 826
+   - fourier_xy_loss:   0.027371  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.574439  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.012587
+   📊 Detection sum   (per-img): 7.181726  [box=0.3322 cls=5.5005 dfl=1.3489]
+   📈 Fourier / Total ratio (per-img): 0.17%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.673      3.162      2.327    0.03502     0.6793    0.01555         91        640:  85%|████████▌ | 248/291 [04:42<00:48,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 831]:
+   - fg_mask.sum(): 869
+   - fourier_xy_loss:   0.024778  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.930323  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.015498
+   📊 Detection sum   (per-img): 8.695838  [box=0.3519 cls=6.6402 dfl=1.7037]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.667      3.158      2.322    0.03496       0.68    0.01554        112        640:  89%|████████▊ | 258/291 [04:54<00:37,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 841]:
+   - fg_mask.sum(): 723
+   - fourier_xy_loss:   0.034397  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.925246  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017852
+   📊 Detection sum   (per-img): 8.343747  [box=0.3670 cls=6.3211 dfl=1.6557]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.665      3.154      2.322    0.03485     0.6819    0.01553         84        640:  92%|█████████▏| 268/291 [05:05<00:26,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 851]:
+   - fg_mask.sum(): 1164
+   - fourier_xy_loss:   0.039326  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.423499  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014067
+   📊 Detection sum   (per-img): 6.903430  [box=0.3284 cls=5.3188 dfl=1.2563]
+   📈 Fourier / Total ratio (per-img): 0.20%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.661      3.149      2.318    0.03478     0.6803     0.0155         78        640:  96%|█████████▌| 278/291 [05:17<00:14,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 861]:
+   - fg_mask.sum(): 960
+   - fourier_xy_loss:   0.032666  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.772825  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.015895
+   📊 Detection sum   (per-img): 7.628628  [box=0.3257 cls=5.7962 dfl=1.5067]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G      2.653      3.138       2.31    0.03471     0.6796    0.01547         75        640:  99%|█████████▉| 288/291 [05:28<00:03,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 871]:
+   - fg_mask.sum(): 585
+   - fourier_xy_loss:   0.035534  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.595602  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014840
+   📊 Detection sum   (per-img): 8.143784  [box=0.3206 cls=6.4551 dfl=1.3682]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=16]
+      3/250      16.1G       2.65      3.137      2.307    0.03475     0.6793    0.01548         43        640: 100%|██████████| 291/291 [05:31<00:00,  1.14s/it]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   9%|▉         | 4/43 [00:04<00:47,  1.21s/it]
+🔍 [Fourier Loss Debug - Batch 91]:
+   - fg_mask.sum(): 287
+   - fourier_xy_loss:   0.026740  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.163133  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.008316
+   📊 Detection sum   (per-img): 20.397266  [box=0.5123 cls=18.5902 dfl=1.2948]
+   📈 Fourier / Total ratio (per-img): 0.04%  [目标 4-6%，两者均已 ×batch_size=32]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  28%|██▊       | 12/43 [00:14<00:36,  1.19s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [验证] batch=100, batch_size=32, shape=(128, 84, 84)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 100 [验证] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=6.0000, mean=0.3083, std=1.0156
+  边缘特征:               min=0.0000, max=4.9531, std=0.5933
+  edge_attention:        min=0.4211, max=0.9272, mean=0.6875
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.4155
+    → 边缘贡献比 = 40.91% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6611
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=6.4492, mean=0.3171, std=0.8354
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（6.45 ≤ 15）
+  ✅ 输出std正常（0.8354 < 4.0）
+  ✅ 输出mean正常（0.3171接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [验证] batch=100, batch_size=32, 平均attention权重=0.6875
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  33%|███▎      | 14/43 [00:16<00:34,  1.20s/it]
+🔍 [Fourier Loss Debug - Batch 101]:
+   - fg_mask.sum(): 1325
+   - fourier_xy_loss:   0.031523  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.948007  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017361
+   📊 Detection sum   (per-img): 9.671440  [box=0.3371 cls=7.4679 dfl=1.8665]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=32]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  56%|█████▌    | 24/43 [00:28<00:22,  1.19s/it]
+🔍 [Fourier Loss Debug - Batch 111]:
+   - fg_mask.sum(): 1643
+   - fourier_xy_loss:   0.029613  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.438276  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.011786
+   📊 Detection sum   (per-img): 6.683756  [box=0.2869 cls=5.1675 dfl=1.2294]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=32]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  79%|███████▉  | 34/43 [00:40<00:10,  1.19s/it]
+🔍 [Fourier Loss Debug - Batch 121]:
+   - fg_mask.sum(): 1409
+   - fourier_xy_loss:   0.039011  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.726972  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017022
+   📊 Detection sum   (per-img): 8.726831  [box=0.3551 cls=6.7420 dfl=1.6298]
+   📈 Fourier / Total ratio (per-img): 0.19%  [目标 4-6%，两者均已 ×batch_size=32]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  86%|████████▌ | 37/43 [00:44<00:07,  1.19s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #1000 [验证模式]
+================================================================================
+  输入shape: torch.Size([32, 3, 672, 672])
+  输入范围: min=0.0000, max=1.0000, mean=0.4653
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 1000
+================================================================================
+  融合特征统计:
+    Shape: (32, 128, 84, 84)
+    Range: [0.1539, 1.0000]
+    Mean: 0.4805
+    Std: 0.1654
+    Has NaN: False
+    Has Inf: False
+    Requires grad: False
+
+  输入特征统计:
+    res1_ds range: [0.0000, 31.2500]
+    res4 range: [0.0000, 75.7500]
+    shape_feat_ds range: [0.5000, 0.9004]
+================================================================================
+
+  输出shape: torch.Size([32, 16, 336, 336])
+  输出范围: min=-0.2786, max=12.5469, mean=0.3342
+  输出requires_grad: False
+  ℹ️  GSCNN不会更新（验证模式）
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  88%|████████▊ | 38/43 [00:45<00:05,  1.19s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 1001
+################################################################################
+[步骤0] 输入x:
+  Shape: (32, 256, 21, 21)
+  Range: [-0.2786, 15.8828]
+  Mean: 0.2764, Std: 0.9351
+  Has NaN: False
+  Requires grad: False
+
+[步骤1] 原始边缘特征:
+  Shape: (32, 128, 84, 84)
+  Range: [0.1539, 1.0000]
+  Mean: 0.4800, Std: 0.1737
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 4.3125]
+  Mean: 0.4216, Std: 0.5933
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 6.0000]
+  attention输出 range: [0.4043, 0.9136]
+  attention mean: 0.6865
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 3.0312]
+  Mean: 0.2905, Std: 0.4148
+  裁剪后 range: [0.0000, 3.0000]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 6.0000]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 9.2188]
+    Mean: 0.3564, Std: 0.6567
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 9.2188]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 6.0000]
+  Residual mean: 0.2695, std: 0.8833
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 9.2188]  <- BN+ReLU
+  residual范围: [-0.2786, 6.0000]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 16.83%
+  边缘特征占比(实际): 27.94%
+  混合后 range: [-0.2229, 6.4883]
+  混合后 mean: 0.2869, std: 0.7280
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 6.4883]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 6.4883]
+  裁剪后 range: [-0.2229, 6.4883]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 6.4883] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 43/43 [00:51<00:00,  1.19s/it]
+                   all       1365       4471      0.299      0.224      0.163     0.0745
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/291 [00:00<?, ?it/s]/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/autograd/__init__.py:200: UserWarning: upsample_bilinear2d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /opt/conda/conda-bld/pytorch_1678402421473/work/aten/src/ATen/Context.cpp:71.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      4/250      16.4G      2.481      2.978      2.102    0.03027      0.696    0.01453         74        640:   2%|▏         | 7/291 [00:08<05:24,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 881]:
+   - fg_mask.sum(): 663
+   - fourier_xy_loss:   0.025849  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.762663  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014089
+   📊 Detection sum   (per-img): 8.553041  [box=0.3635 cls=6.5789 dfl=1.6106]
+   📈 Fourier / Total ratio (per-img): 0.16%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.534      3.056      2.194    0.03113     0.7045    0.01483         66        640:   6%|▌         | 17/291 [00:19<05:12,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 891]:
+   - fg_mask.sum(): 952
+   - fourier_xy_loss:   0.043198  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.716877  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017968
+   📊 Detection sum   (per-img): 8.114562  [box=0.3319 cls=6.3083 dfl=1.4743]
+   📈 Fourier / Total ratio (per-img): 0.22%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G       2.54       3.03      2.204    0.03221     0.7132    0.01518        112        640:   9%|▊         | 25/291 [00:28<05:03,  1.14s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=900, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 900 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=11.8516, mean=0.1530, std=0.6270
+  边缘特征:               min=0.0000, max=4.1871, std=0.5806
+  edge_attention:        min=0.3704, max=0.9521, mean=0.7036
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.4168
+    → 边缘贡献比 = 66.47% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6486
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=9.8003, mean=0.1940, std=0.5299
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（9.80 ≤ 15）
+  ✅ 输出std正常（0.5299 < 4.0）
+  ✅ 输出mean正常（0.1940接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=900, batch_size=16, 平均attention权重=0.7036
+      4/250      16.4G      2.531      3.018      2.219    0.03219     0.7302    0.01535         57        640:   9%|▉         | 27/291 [00:30<05:01,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 901]:
+   - fg_mask.sum(): 817
+   - fourier_xy_loss:   0.031963  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 1.127098  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.019262
+   📊 Detection sum   (per-img): 7.526441  [box=0.3336 cls=5.5394 dfl=1.6535]
+   📈 Fourier / Total ratio (per-img): 0.26%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.521      3.008      2.232    0.03213     0.7478    0.01551         85        640:  13%|█▎        | 37/291 [00:42<04:49,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 911]:
+   - fg_mask.sum(): 671
+   - fourier_xy_loss:   0.035033  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.539923  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014157
+   📊 Detection sum   (per-img): 8.001232  [box=0.3330 cls=6.1838 dfl=1.4844]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.501      2.982      2.227    0.03245     0.7248    0.01536         67        640:  16%|█▌        | 47/291 [00:53<04:39,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 921]:
+   - fg_mask.sum(): 789
+   - fourier_xy_loss:   0.031745  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.691012  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014846
+   📊 Detection sum   (per-img): 6.588192  [box=0.2956 cls=4.9546 dfl=1.3380]
+   📈 Fourier / Total ratio (per-img): 0.22%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.468      2.929      2.199    0.03271     0.7151    0.01533         71        640:  20%|█▉        | 57/291 [01:05<04:25,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 931]:
+   - fg_mask.sum(): 766
+   - fourier_xy_loss:   0.044482  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.395561  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.015076
+   📊 Detection sum   (per-img): 7.811652  [box=0.3331 cls=6.2754 dfl=1.2031]
+   📈 Fourier / Total ratio (per-img): 0.19%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.457      2.912      2.181    0.03283      0.707    0.01528        111        640:  23%|██▎       | 67/291 [01:16<04:13,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 941]:
+   - fg_mask.sum(): 820
+   - fourier_xy_loss:   0.030348  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.946538  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017052
+   📊 Detection sum   (per-img): 7.688629  [box=0.3192 cls=5.9478 dfl=1.4217]
+   📈 Fourier / Total ratio (per-img): 0.22%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.449       2.91       2.16    0.03302     0.7025    0.01528        125        640:  26%|██▋       | 77/291 [01:27<04:01,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 951]:
+   - fg_mask.sum(): 463
+   - fourier_xy_loss:   0.029223  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.589780  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.013204
+   📊 Detection sum   (per-img): 8.114705  [box=0.3601 cls=6.4330 dfl=1.3216]
+   📈 Fourier / Total ratio (per-img): 0.16%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.452      2.917      2.156    0.03286     0.7074    0.01529         84        640:  30%|██▉       | 87/291 [01:39<03:51,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 961]:
+   - fg_mask.sum(): 716
+   - fourier_xy_loss:   0.026841  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.821606  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014926
+   📊 Detection sum   (per-img): 7.683053  [box=0.3191 cls=6.0179 dfl=1.3460]
+   📈 Fourier / Total ratio (per-img): 0.19%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.447       2.91      2.151    0.03275     0.7055    0.01524        108        640:  32%|███▏      | 94/291 [01:47<03:44,  1.14s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #1100 [训练模式]
+================================================================================
+  输入shape: torch.Size([16, 3, 640, 640])
+  输入范围: min=0.0000, max=1.0000, mean=0.4784
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 1100
+================================================================================
+  融合特征统计:
+    Shape: (16, 128, 80, 80)
+    Range: [0.1438, 1.0000]
+    Mean: 0.4832
+    Std: 0.1642
+    Has NaN: False
+    Has Inf: False
+    Requires grad: True
+
+  输入特征统计:
+    res1_ds range: [0.0000, 30.2344]
+    res4 range: [0.0000, 53.2500]
+    shape_feat_ds range: [0.5000, 0.8999]
+================================================================================
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=11.3281, mean=0.3027
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+      4/250      16.4G      2.445      2.908      2.151    0.03279      0.706    0.01526         99        640:  33%|███▎      | 95/291 [01:48<03:42,  1.13s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 1101
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 16.0781]
+  Mean: 0.1565, Std: 0.6113
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1357, 1.0000]
+  Mean: 0.4841, Std: 0.1627
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 4.6165]
+  Mean: 0.4170, Std: 0.6126
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 16.0781]
+  attention输出 range: [0.4775, 0.9316]
+  attention mean: 0.7720
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 3.7443]
+  Mean: 0.3241, Std: 0.4836
+  裁剪后 range: [0.0000, 3.0000]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 16.0781]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 9.4597]
+    Mean: 0.3769, Std: 0.6551
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 9.4597]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 16.0781]
+  Residual mean: 0.1565, std: 0.6113
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 9.4597]  <- BN+ReLU
+  residual范围: [-0.2786, 16.0781]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 23.05%
+  边缘特征占比(实际): 39.48%
+  混合后 range: [-0.2229, 14.1103]
+  混合后 mean: 0.2005, std: 0.5153
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 14.1103]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 14.1103]
+  裁剪后 range: [-0.2229, 10.0000]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 10.0000] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      4/250      16.4G      2.445      2.906      2.149    0.03296      0.703    0.01527        115        640:  33%|███▎      | 97/291 [01:50<03:40,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 971]:
+   - fg_mask.sum(): 1108
+   - fourier_xy_loss:   0.033308  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.765966  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.015987
+   📊 Detection sum   (per-img): 7.193446  [box=0.3398 cls=5.4752 dfl=1.3784]
+   📈 Fourier / Total ratio (per-img): 0.22%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.437      2.891      2.147    0.03286     0.7134    0.01535         91        640:  37%|███▋      | 107/291 [02:01<03:29,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 981]:
+   - fg_mask.sum(): 1053
+   - fourier_xy_loss:   0.040737  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.701984  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017204
+   📊 Detection sum   (per-img): 7.520898  [box=0.3283 cls=5.7106 dfl=1.4820]
+   📈 Fourier / Total ratio (per-img): 0.23%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G       2.43      2.878      2.143    0.03278     0.7134    0.01533         75        640:  40%|████      | 117/291 [02:13<03:17,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 991]:
+   - fg_mask.sum(): 765
+   - fourier_xy_loss:   0.033481  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.598772  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.014358
+   📊 Detection sum   (per-img): 7.651825  [box=0.3538 cls=5.9365 dfl=1.3616]
+   📈 Fourier / Total ratio (per-img): 0.19%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.426      2.872      2.141    0.03292     0.7183    0.01541         80        640:  43%|████▎     | 125/291 [02:22<03:07,  1.13s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=1000, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 1000 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=14.1406, mean=0.1565, std=0.6060
+  边缘特征:               min=0.0000, max=5.4200, std=0.6002
+  edge_attention:        min=0.4929, max=0.9736, mean=0.7700
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.4726
+    → 边缘贡献比 = 77.99% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6471
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=10.0000, mean=0.1980, std=0.5138
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（10.00 ≤ 15）
+  ✅ 输出std正常（0.5138 < 4.0）
+  ✅ 输出mean正常（0.1980接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=1000, batch_size=16, 平均attention权重=0.7700
+      4/250      16.4G      2.424       2.87      2.139    0.03288     0.7186    0.01541         84        640:  44%|████▎     | 127/291 [02:24<03:06,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 1001]:
+   - fg_mask.sum(): 883
+   - fourier_xy_loss:   0.029157  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.930722  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016596
+   📊 Detection sum   (per-img): 7.754835  [box=0.3208 cls=5.9725 dfl=1.4615]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.417      2.862      2.133    0.03261     0.7192    0.01534         99        640:  47%|████▋     | 137/291 [02:36<02:54,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 1011]:
+   - fg_mask.sum(): 946
+   - fourier_xy_loss:   0.047550  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.456728  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.016455
+   📊 Detection sum   (per-img): 8.623898  [box=0.3690 cls=6.6233 dfl=1.6316]
+   📈 Fourier / Total ratio (per-img): 0.19%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G       2.41      2.854      2.131    0.03268     0.7212    0.01538         64        640:  51%|█████     | 147/291 [02:47<02:43,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 1021]:
+   - fg_mask.sum(): 739
+   - fourier_xy_loss:   0.039146  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.724366  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.017030
+   📊 Detection sum   (per-img): 8.010796  [box=0.3395 cls=6.1457 dfl=1.5257]
+   📈 Fourier / Total ratio (per-img): 0.21%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.405      2.848      2.128    0.03269     0.7215    0.01539        103        640:  54%|█████▍    | 157/291 [02:59<02:34,  1.16s/it]
+🔍 [Fourier Loss Debug - Batch 1031]:
+   - fg_mask.sum(): 1115
+   - fourier_xy_loss:   0.040965  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.978635  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.020028
+   📊 Detection sum   (per-img): 6.851631  [box=0.3048 cls=5.0919 dfl=1.4550]
+   📈 Fourier / Total ratio (per-img): 0.29%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G      2.396      2.829      2.122    0.03276     0.7247    0.01544         92        640:  57%|█████▋    | 167/291 [03:10<02:20,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 1041]:
+   - fg_mask.sum(): 736
+   - fourier_xy_loss:   0.027187  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.626677  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.013063
+   📊 Detection sum   (per-img): 7.086277  [box=0.2890 cls=5.4304 dfl=1.3669]
+   📈 Fourier / Total ratio (per-img): 0.18%  [目标 4-6%，两者均已 ×batch_size=16]
+      4/250      16.4G       2.39      2.821      2.116    0.03256     0.7218    0.01536         92        640:  61%|██████    | 177/291 [03:21<02:08,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 1051]:
+   - fg_mask.sum(): 1079
+   - fourier_xy_loss:   0.039564  (×ft_xy_weight=0.25)
+   - fourier_coef_loss: 0.848998  (×ft_coef_weight=0.01)
+   ⚡ Weighted Fourier (per-img): 0.018381

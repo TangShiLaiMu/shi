@@ -1,0 +1,18 @@
+#path: /media/liu/088d8f6e-fca3-4aed-871f-243ad962413b/datas/voc_segment  #4090
+#path: /media/liu/f4854541-32b0-4d00-84a6-13d3a5dd30f2/datas/voc_segment  #4090-2
+#path: /data/datas/voc_segment #svr 2x4090
+path: /media/liu/a2254a68-9f90-4b44-ab2a-ffc55b361238/datas/voc_segment  #zh3090
+#path: E:/DATA/voc_segment  #windows
+
+train: images 
+val: val/images  
+
+# Classes
+nc: 20  # number of classes
+names: ['aeroplane', 'bicycle', 'bird', 'boat', 'bottle', 'bus', 'car', 'cat', 'chair', 'cow',
+        'diningtable', 'dog', 'horse', 'motorbike', 'person', 'pottedplant', 'sheep', 'sofa', 'train', 'tvmonitor']
+# class names
+
+ft_coef: 7
+val_epoch: 20
+

@@ -1,0 +1,31 @@
+ Ultralytics YOLO 🚀, AGPL-3.0 license
+# PPE Dataset - 完整8类（JSON标注）
+
+# Dataset Information:
+# ├── train: 4829 images
+# ├── val: 1185 images
+# └── test: 0 images
+# Total: 6014 images
+
+train: /root/autodl-tmp/ultralytics-main/datasets/train_json.txt
+val: /root/autodl-tmp/ultralytics-main/datasets/val_json.txt
+test: /root/autodl-tmp/ultralytics-main/datasets/test_json.txt
+
+nc: 8
+
+ft_coef: 4
+lamda: 1.2
+d0: 2.2
+# 所有 .ft 文件的统一存放目录（优先于 label 同级目录查找）
+ft_labels_dir: /root/autodl-tmp/calibration_dataset/labels
+
+names: [
+  'Hardhat',           # 0
+  'NO-Hardhat',        # 1
+  'Safety Vest',       # 2
+  'NO-Safety Vest',    # 3
+  'Gloves',            # 4
+  'NO-Gloves',         # 5
+  'Goggles',           # 6
+  'NO-Goggles',        # 7
+]

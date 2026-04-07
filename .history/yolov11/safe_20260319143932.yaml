@@ -1,0 +1,28 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# PPE Dataset - 7类（删除 NO-Safety Vest）
+
+# Dataset Information:
+# ├── train: 4649 images
+# ├── val:   1365 images  (+180 NO-Goggles 从 train 移入)
+# └── test: 0 images
+# Total: 6014 images
+
+train: /root/autodl-tmp/ultralytics-main/datasets/train_json.txt
+val: /root/autodl-tmp/ultralytics-main/datasets/val_json.txt
+test: /root/autodl-tmp/ultralytics-main/datasets/test_json.txt
+
+nc: 7
+
+ft_coef: 4   # 与现有.ft文件对齐(18维)；BoundaryComplexityRouter按能量分布路由至2阶(10维)或4阶(18维)
+lamda: 1.2
+d0: 2.2
+
+names: [
+  'Hardhat',        # 0
+  'NO-Hardhat',     # 1
+  'Safety Vest',    # 2
+  'Gloves',         # 3  (原 4)
+  'NO-Gloves',      # 4  (原 5)
+  'Goggles',        # 5  (原 6)
+  'NO-Goggles',     # 6  (原 7)
+]

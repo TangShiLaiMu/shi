@@ -1,0 +1,85 @@
+# YOLOv8n + Edge Only (纯边缘增强，无傅里叶)
+# 
+# 目的：
+#   验证边缘增强本身的效果
+#   不添加傅里叶复杂度
+#
+# 配置：
+#   - OptimizedGSCNN_edge (边缘提取，层0)
+#   - EdgeFusion (边缘融合，层9，紧接P5特征之后、SPPF之前)
+#   - 标准Detect头 (无FTInfer)
+#
+# 关键说明（层编号）：
+#   - OptimizedGSCNN_edge 在层0，替代原始 Conv[64,3,2]，输出通道数相同
+#   - EdgeFusion 插入在层9（显式引用层8的P5特征），SPPF 因此移至层10
+#   - Head 中所有依赖 SPPF 的引用从层9更新为层10
+#   - Head 的 Concat[P4特征] 从层12更新为层13
+#   - Detect 头从 [15,18,21] 更新为 [16,19,22]
+
+# Parameters
+nc: 8  # number of classes
+
+scales:
+  n: [0.33, 0.25, 1024]
+  s: [0.33, 0.50, 1024]
+  m: [0.67, 0.75, 768]
+  l: [1.00, 1.00, 512]
+  x: [1.00, 1.25, 512]
+
+# ========== Backbone ==========
+backbone:
+  # 层0：OptimizedGSCNN_edge 替代 Conv[64,3,2]
+  #   - 输入：原始图像 (3ch)
+  #   - 输出：conv(x) 特征 (64ch，与原始Conv相同)
+  #   - 副作用：提取边缘特征存入 global_state 供 EdgeFusion 使用
+  - [-1, 1, OptimizedGSCNN_edge, [64, 3, 2]]  # 0-P1/2  ← k=3与标准Conv一致，输出320×320
+  
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]   # 4-P3特征
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6-P4特征
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8-P5特征
+  
+  # 层9：EdgeFusion（显式引用层8，融合边缘特征到P5）
+  #   - from=8：接收P5特征（1024ch，缩放后为256ch for n型）
+  #   - edge_ch=128：与 model3.py 中 FeatureFusion 输出通道一致
+  #   - is_last_fusion=True：融合后清除全局边缘特征缓存
+  - [8, 1, EdgeFusion, [1024, 128, True]]  # 9-EdgeFusion (P5边缘融合)
+  
+  # 层10：SPPF（因EdgeFusion插入，从层9移至层10）
+  - [-1, 1, SPPF, [1024, 5]]  # 10-SPPF
+
+# ========== Head ==========
+# 注意：由于EdgeFusion插入（层9），SPPF 移至层10，所有头部层编号整体后移1位
+head:
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 11
+  - [[-1, 6], 1, Concat, [1]]  # 12: cat backbone P4 (层6，未变)
+  - [-1, 3, C2f, [512]]  # 13
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 14
+  - [[-1, 4], 1, Concat, [1]]  # 15: cat backbone P3 (层4，未变)
+  - [-1, 3, C2f, [256]]  # 16 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 17
+  - [[-1, 13], 1, Concat, [1]]  # 18: cat head P4 (层13，原为12，+1)
+  - [-1, 3, C2f, [512]]  # 19 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 20
+  - [[-1, 10], 1, Concat, [1]]  # 21: cat head P5 (SPPF层10，原为层9，+1)
+  - [-1, 3, C2f, [1024]]  # 22 (P5/32-large)
+
+  # ========== 单头输出（标准YOLOv8n Detect头） ==========
+  - [[16, 19, 22], 1, Detect, [nc]]  # 23: Detect (层16/19/22，原为15/18/21，+1)
+
+# 架构说明：
+#   OptimizedGSCNN_edge(层0) → backbone(层1-8) → EdgeFusion(层9) → SPPF(层10)
+#   → FPN Neck(层11-22) → Detect(层23)
+#
+# EdgeFusion 位置正确性验证：
+#   ✅ OptimizedGSCNN_edge 在最前，确保边缘特征最先生成并存入 global_state
+#   ✅ EdgeFusion 在 P5 C2f(层8) 之后，在 SPPF(层10) 之前
+#   ✅ SPPF 接收 EdgeFusion 增强后的 P5 特征，进行空间金字塔池化
+#   ✅ Head 中所有层引用已同步更新（+1 偏移）

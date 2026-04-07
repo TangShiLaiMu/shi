@@ -1,0 +1,23 @@
+
+#path: /media/liu/088d8f6e-fca3-4aed-871f-243ad962413b/datas/UCAS  #4090
+path: /media/liu/f4854541-32b0-4d00-84a6-13d3a5dd30f2/datas/UCAS  #4090-2
+#path: /home/user/datas/UCAS/patches  #4090x2 svr
+#path: /home/liu/data/home/liu/workspace/darknet/datas/UCAS   #zh3090
+#path: E:/datas/UCAS  #windows
+
+train: train/patches/images
+val: val/patches/images
+#debug, change to val future
+
+# Classes
+nc: 2  # number of classes
+
+names: ['plane','car']
+
+# ft_coef: 1
+# val_epoch: 10
+ft_coef: 4
+lamda: 1.0
+d0: 2.0
+val_epoch: 5
+

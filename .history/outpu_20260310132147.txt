@@ -1,0 +1,114 @@
+################################################################################
+[步骤0] 输入x:
+  Shape: (8, 256, 20, 20)
+  Range: [-0.2786, 19.5938]
+  Mean: 0.1372, Std: 0.6382
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (8, 128, 80, 80)
+  Range: [0.1685, 1.0000]
+  Mean: 0.4817, Std: 0.1687
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 5.0297]
+  Mean: 0.4140, Std: 0.5925
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 19.5938]
+  attention输出 range: [0.1646, 0.8354]
+  attention mean: 0.5000
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 3.3006]
+  Mean: 0.2077, Std: 0.3023
+  裁剪后 range: [0.0000, 3.0000]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 19.5938]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 11.5641]
+    Mean: 0.3350, Std: 0.6365
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 19.5938]
+  Residual mean: 0.1372, std: 0.6382
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 19.5938]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 21.59%
+  边缘特征占比(实际): 28.43%
+  混合后 range: [-0.2229, 16.6872]
+  混合后 mean: 0.1767, std: 0.5424
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 16.6872]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 16.6872]
+  裁剪后 range: [-0.2229, 10.0000]
+  裁剪率: 0.01%
+  最终输出 range: [-0.2229, 10.0000] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+
+🔍 [Fourier Loss Debug - Batch 391]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([46, 18])
+   - fourier_targets non-zero: 46
+   - fg_mask.sum(): 384
+   - fourier_xy_loss: 0.049511
+   - fourier_coef_loss: 0.023486
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 10.0
+   ⚡ Weighted Fourier Total: 0.284371
+   📊 Detection loss total: 88.299385
+   📈 Fourier / Detection ratio: 0.32%
+   - Detection loss: box=0.5711, cls=8.4626, dfl=2.0037
+      1/100      10.5G      4.165      4.845      3.509     0.1281     0.0521     0.6491         71        640:  65%|██████▌   | 395/604 [04:18<02:13,  1.57it/s]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=400, batch_size=8, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 400 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=20.2969, mean=0.1301, std=0.6484
+  边缘特征:               min=0.0000, max=5.4007, std=0.5941
+  edge_attention:        min=0.1515, max=0.8389, mean=0.5034
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.3051
+    → 边缘贡献比 = 47.05% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.6424
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=10.0000, mean=0.1691, std=0.5500
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（10.00 ≤ 15）
+  ✅ 输出std正常（0.5500 < 4.0）
+  ✅ 输出mean正常（0.1691接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=400, batch_size=8, 平均attention权重=0.5034
+      1/100      10.5G      4.161      4.837      3.504     0.1274    0.05184     0.6458         57        640:  66%|██████▌   | 400/604 [04:21<02:10,  1.56it/s]
+🔍 [Fourier Loss Debug - Batch 401]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([39, 18])
+   - fourier_targets non-zero: 39
+   - fg_mask.sum(): 368
+   - fourier_xy_loss: 0.066286
+   - fourier_coef_loss: 0.027030
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 10.0
+   ⚡ Weighted Fourier Total: 0.336584
+   📊 Detection loss total: 91.205101
+   📈 Fourier / Detection ratio: 0.37%
+   - Detection loss: box=0.4682, cls=8.6829, dfl=2.2496

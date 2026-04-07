@@ -1,0 +1,19 @@
+
+56 epochs completed in 0.677 hours.
+Optimizer stripped from /root/autodl-tmp/ultralytics-main/yolov11/runs/train/dinov2-vits14-yolo112/weights/last.pt, 54.9MB
+Optimizer stripped from /root/autodl-tmp/ultralytics-main/yolov11/runs/train/dinov2-vits14-yolo112/weights/best.pt, 54.9MB
+
+Validating /root/autodl-tmp/ultralytics-main/yolov11/runs/train/dinov2-vits14-yolo112/weights/best.pt...
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+YOLO11-dinov2 summary: 247 layers, 27,292,984 parameters, 0 gradients
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:06<00:00, 11.11it/s]
+                   all       1185       4186      0.179     0.0608     0.0492     0.0105
+               Hardhat        279       1249     0.0271     0.0624    0.00455   0.000931
+            NO-Hardhat        198        867     0.0347      0.151       0.04    0.00877
+           Safety Vest        210        605      0.178      0.253     0.0838     0.0186
+        NO-Safety Vest          4          4          1          0      0.247     0.0497
+                Gloves        245        572     0.0109     0.0157    0.00473    0.00124
+             NO-Gloves        276        631          0          0    0.00383   0.000759
+               Goggles        229        257      0.178    0.00389    0.00931    0.00377
+            NO-Goggles          1          1          0          0          0          0
+Speed: 0.2ms preprocess, 2.6ms inference, 0.0ms loss, 0.7ms postprocess per image

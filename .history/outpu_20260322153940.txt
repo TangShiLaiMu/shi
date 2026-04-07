@@ -1,0 +1,204 @@
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11/runs/train# python3 -c "
+> import csv
+> with open('runs/train/yolo11n-edge-fourier-v2/results.csv') as f:
+>     rows = list(csv.DictReader(f))
+> best = max(rows, key=lambda r: float(r['metrics/mAP50(B)']))
+> print(f'最佳 epoch: {best[\"epoch\"]}  mAP50: {best[\"metrics/mAP50(B)\"]}')"
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/train/yolo11n-edge-fourier-v2/results.csv'
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11/runs/train# cd ..
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11/runs# cd ..
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# # 查看 v2 的训练曲线最高点
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# python3 -c "
+> import csv
+> with open('runs/train/yolo11n-edge-fourier-v2/results.csv') as f:
+>     rows = list(csv.DictReader(f))
+> best = max(rows, key=lambda r: float(r['metrics/mAP50(B)']))
+> print(f'最佳 epoch: {best[\"epoch\"]}  mAP50: {best[\"metrics/mAP50(B)\"]}')"
+最佳 epoch: 16  mAP50: 0.79292
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# cd /root/autodl-tmp/ultralytics-main
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main# python yolov11/train_edge_fourier.py \
+>   --resume \
+>   --ckpt yolov11/runs/train/yolo11n-edge-fourier-v2/weights/best.pt \
+>   --name yolo11n-edge-fourier-v3
+
+libgomp: Invalid value for environment variable OMP_NUM_THREADS
+✅ 断点续训，加载权重: yolov11/runs/train/yolo11n-edge-fourier-v2/weights/best.pt
+数据集配置: /root/autodl-tmp/ultralytics-main/yolov11/safe.yaml
+[FTInfer] ft_xy_weight=1.0, ft_coef_weight=1.0
+
+🌲 [BoundaryComplexityRouter] MSDNet 风格边界复杂度路由
+   ─────────────────────────────────────────────────────
+   ├── 简单分支  ft_coef=2  →  ft_length=10维 （高频能量占比 < 25%）
+   │    └── 示例: 圆形安全帽、椭圆护目镜、规则矩形区域
+   └── 复杂分支  ft_coef=4  →  ft_length=18维 （高频能量占比 ≥ 25%）
+        └── 示例: 手套手指、背心褶皱、不规则遮挡边界
+   ─────────────────────────────────────────────────────
+   路由信号: GT 傅里叶系数高频能量占比（训练时 Oracle 路由）
+             预测系数能量占比（推理时 Self 路由，无需额外参数）
+
+New https://pypi.org/project/ultralytics/8.4.24 available 😃 Update with 'pip install -U ultralytics'
+WARNING ⚠️ 'label_smoothing' is deprecated and will be removed in in the future.
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+engine/trainer: agnostic_nms=False, amp=True, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=20, cls=0.5, conf=0.001, copy_paste=0.1, copy_paste_mode=flip, cos_lr=True, cutmix=0.0, data=/root/autodl-tmp/ultralytics-main/yolov11/safe.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=150, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.002, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.2, mode=train, model=yolov11/runs/train/yolo11n-edge-fourier-v2/weights/best.pt, momentum=0.937, mosaic=1.0, multi_scale=False, name=yolo11n-edge-fourier-v2, nbs=64, nms=False, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=50, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/root/autodl-tmp/ultralytics-main/yolov11/runs/train, rect=False, resume=yolov11/runs/train/yolo11n-edge-fourier-v2/weights/best.pt, retina_masks=False, save=True, save_conf=False, save_crop=False, save_dir=/root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v2, save_frames=False, save_json=False, save_period=10, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.01, warmup_epochs=1.0, warmup_momentum=0.8, weight_decay=0.0005, workers=4, workspace=None
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1  25979013  ultralytics.nn.modules.network.model3.OptimizedGSCNN_edge[3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      6640  ultralytics.nn.modules.block.C3k2            [32, 64, 1, False, 0.25]      
+  3                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+  4                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     
+  5                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+  6                  -1  1     87040  ultralytics.nn.modules.block.C3k2            [128, 128, 1, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           
+  9                   8  1   2361472  ultralytics.nn.modules.network.edge_fusion.EdgeFusion[256, 256, 128, True]         
+ 10                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 11                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 
+ 12                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 13             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 14                  -1  1    111296  ultralytics.nn.modules.block.C3k2            [384, 128, 1, False]          
+ 15                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 16             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 17                  -1  1     32096  ultralytics.nn.modules.block.C3k2            [256, 64, 1, False]           
+ 18                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 19            [-1, 14]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 20                  -1  1     86720  ultralytics.nn.modules.block.C3k2            [192, 128, 1, False]          
+ 21                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 22            [-1, 11]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 23                  -1  1    378880  ultralytics.nn.modules.block.C3k2            [384, 256, 1, True]           
+ 24                  17  1      4224  ultralytics.nn.modules.conv.Conv             [64, 64, 1]                   
+ 25                  20  1     16640  ultralytics.nn.modules.conv.Conv             [128, 128, 1]                 
+ 26                  23  1     66048  ultralytics.nn.modules.conv.Conv             [256, 256, 1]                 
+ 27        [17, 20, 23]  1    432037  ultralytics.nn.modules.head.Detect           [7, [64, 128, 256]]           
+✅ [FTInfer] cm权重已初始化: [1.0, 0.5, 0.3333333432674408, 0.25]
+ 28        [24, 25, 26]  1     24354  ultralytics.nn.modules.network.Filter.FTInfer[7, 4, [64, 128, 256], 1.2, 2.2, True, 0.1]
+
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 1
+################################################################################
+[步骤0] 输入x:
+  Shape: (1, 256, 8, 8)
+  Range: [0.0000, 0.0000]
+  Mean: 0.0000, Std: 0.0000
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (1, 128, 32, 32)
+  Range: [0.4999, 0.5001]
+  Mean: 0.5000, Std: 0.0000
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 3.3764]
+  Mean: 0.4121, Std: 0.5728
+
+[步骤3] Attention计算:
+  concat输入 range: [0.0000, 3.3764]
+  attention输出 range: [0.3044, 0.5929]
+  attention mean: 0.4168
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 1.6670]
+  Mean: 0.1713, Std: 0.2410
+  裁剪后 range: [0.0000, 1.6670]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [0.0000, 1.6670]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 3.5705]
+    Mean: 0.4036, Std: 0.5809
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 3.5705]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [0.0000, 0.0000]
+  Residual mean: 0.0000, std: 0.0000
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 3.5705]  <- BN+ReLU
+  residual范围: [0.0000, 0.0000]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 100.00%
+  边缘特征占比(实际): 100.00%
+  混合后 range: [0.0000, 0.7141]
+  混合后 mean: 0.0807, std: 0.1162
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [0.0000, 0.7141]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [0.0000, 0.7141]
+  裁剪后 range: [0.0000, 0.7141]
+  裁剪率: 0.00%
+  最终输出 range: [0.0000, 0.7141] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+YOLO11n-Edge-Fourier summary: 460 layers, 31,042,492 parameters, 31,042,476 gradients, 407.5 GFLOPs
+
+Transferred 983/983 items from pretrained weights
+Freezing layer 'model.27.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2166.7±564.1 MB/s, size: 123.4 KB)
+train: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 4649 images, 0 backgrounds, 0 corrupt: 100%|██████████| 4649/4649 [00:03<00:00, 1497.89it/s]
+train: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+train: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+train: Fourier: 4649 from .ft files, 0 generated from bbox
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2415.0±498.9 MB/s, size: 92.0 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 1365 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1365/1365 [00:01<00:00, 1095.36it/s]
+val: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+val: Loading Fourier coefficients (ft_coef=4)...
+val: Fourier: 1365 from .ft files, 0 generated from bbox
+Plotting labels to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v2/labels.jpg... 
+optimizer: SGD(lr=0.002, momentum=0.937) with parameter groups 159 weight(decay=0.0), 181 weight(decay=0.0005), 182 bias(decay=0.0)
+Resuming training yolov11/runs/train/yolo11n-edge-fourier-v2/weights/best.pt from epoch 102 to 150 total epochs
+Image sizes 640 train, 640 val
+Using 4 dataloader workers
+Logging results to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v2
+Starting training for 150 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/291 [00:00<?, ?it/s]✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+✅ [ImprovedFourierLoss] BoundaryComplexityRouter 已初始化 (简单=2阶/10维, 复杂=4阶/18维, 阈值=0.25)
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=1.0, ft_coef_weight=1.0, n_loop=8, cm=启用
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+
+🔍 [Fourier Loss Debug - Batch 1]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([136, 18])
+   - fourier_targets non-zero: 133
+   - fg_mask.sum(): 1024
+   - fourier_xy_loss: 0.022759
+   - fourier_coef_loss: 0.005665
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 1.0
+   ⚡ Weighted Fourier Total: 0.028423
+   📊 Detection loss total: 43.366974
+   📈 Fourier / Detection ratio: 0.07%
+   - Detection loss: box=0.1634, cls=1.8453, dfl=0.7017
+/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/autograd/__init__.py:200: UserWarning: upsample_bilinear2d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /opt/conda/conda-bld/pytorch_1678402421473/work/aten/src/ATen/Context.cpp:71.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+    102/150      15.3G      1.374      1.264      1.323    0.027

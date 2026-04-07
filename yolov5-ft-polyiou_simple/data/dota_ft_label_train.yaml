@@ -1,0 +1,21 @@
+#path: /media/liu/088d8f6e-fca3-4aed-871f-243ad962413b/datas/DOTA1.5/Label_LiuJin/ft2_term20  #4090
+path: /media/liu/f4854541-32b0-4d00-84a6-13d3a5dd30f2/datas/DOTA1.5/Label_LiuJin/ft2_term20  #4090-2
+#path: /data/datas/DOTA1.5/Label_LiuJin/ft2_term20 #svr 2x4090
+#path: /media/liu/a2254a68-9f90-4b44-ab2a-ffc55b361238/datas/DOTA1.5/Label_LiuJin/ft2_term20  #zh3090
+# path: /media/liu/a2254a68-9f90-4b44-ab2a-ffc55b361238/datas/ft_datas/ft2_term10
+#path: E:/datas/DOTA1.5/Label_LiuJin/ft2_term20  #windows
+
+train: train/images
+val: train/images
+# val: patches/images
+# val: val500/val_dota.txt
+# val_big: big/images
+
+nc: 3
+names: ['harbor','swimming-pool','plane']
+#mask_dir: [2,2,0,0,2,2,2,2,2,2,2,2,0,2,0,0]
+
+ft_coef: 10
+lamda: 1.0
+d0: 2.0
+val_epoch: 40

@@ -1,0 +1,1440 @@
+================================================================================
+🔍 测试训练（1个epoch）- 验证所有修复
+================================================================================
+
+🎯 关键检查点:
+  1. 数据是否从.ft文件加载？
+  2. Tanh约束是否生效？（预测范围 [-1, 1]）
+  3. 目标是否是真实轮廓？（目标范围 [-0.3, 0.3]）
+  4. ft_xy_loss 和 ft_coef_loss 是否正常？
+
+================================================================================
+
+✅ [FTInfer] cm权重已初始化: [1.0, 0.5, 0.3333333432674408, 0.25]
+
+🔍 [_predict_once] 检测到 2 个检测模块:
+   - 层25: Detect, 当前stride=tensor([0., 0., 0.])
+   - 层26: FTInfer, 当前stride=tensor([0., 0., 0.])
+🔧 [stride计算] 动态计算stride: tensor([ 8., 16., 32.])
+   基于输出尺寸: [torch.Size([1, 70, 32, 32]), torch.Size([1, 70, 16, 16]), torch.Size([1, 70, 8, 8])]
+🔧 [_predict_once] 设置 Detect (层25) stride = tensor([ 8., 16., 32.])
+🔧 [_predict_once] 设置 FTInfer (层26) stride = tensor([ 8., 16., 32.])
+🔧 初始化FTInfer偏置，检测层数: 3, Anchor数: 3
+  层 0: 3个anchor × 18维, 中心偏移=0, FT系数=0.01
+  层 1: 3个anchor × 18维, 中心偏移=0, FT系数=0.01
+  层 2: 3个anchor × 18维, 中心偏移=0, FT系数=0.01
+✅ FTInfer偏置初始化完成 (na=3)
+New https://pypi.org/project/ultralytics/8.4.7 available 😃 Update with 'pip install -U ultralytics'
+Ultralytics 8.2.88 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24210MiB)
+[34m[1mengine/trainer: [0mtask=detect, mode=train, model=ultralytics/cfg/models/v8/yolov8n-Fourier-Separated.yaml, data=datasets/safe.yaml, epochs=1, time=None, patience=100, batch=8, imgsz=640, save=True, save_period=-1, cache=False, device=0, workers=8, project=runs/detect, name=test_1epoch, exist_ok=True, pretrained=True, optimizer=auto, verbose=True, seed=0, deterministic=True, single_cls=False, rect=False, cos_lr=False, close_mosaic=10, resume=False, amp=True, fraction=1.0, profile=False, freeze=None, multi_scale=False, overlap_mask=True, mask_ratio=4, dropout=0.0, val=True, split=val, save_json=False, save_hybrid=False, conf=None, iou=0.2, max_det=300, half=False, dnn=False, plots=True, source=None, vid_stride=1, stream_buffer=False, visualize=False, augment=False, agnostic_nms=False, classes=None, retina_masks=False, embed=None, show=False, save_frames=False, save_txt=False, save_conf=False, save_crop=False, show_labels=True, show_conf=True, show_boxes=True, line_width=None, format=torchscript, keras=False, optimize=False, int8=False, dynamic=False, simplify=False, opset=None, workspace=4, nms=False, lr0=0.01, lrf=0.01, momentum=0.937, weight_decay=0.0005, warmup_epochs=3.0, warmup_momentum=0.8, warmup_bias_lr=0.1, box=7.5, cls=0.5, dfl=1.5, pose=12.0, kobj=1.0, label_smoothing=0.0, nbs=64, hsv_h=0.0, hsv_s=0.0, hsv_v=0.0, degrees=0.0, translate=0.0, scale=0.0, shear=0.0, perspective=0.0, flipud=0.0, fliplr=0.0, bgr=0.0, mosaic=0.0, mixup=0.0, copy_paste=0.0, auto_augment=randaugment, erasing=0.4, crop_fraction=1.0, cfg=None, tracker=botsort.yaml, save_dir=runs/detect/test_1epoch
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]             
+  3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]             
+  5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               
+  6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]                  
+ 16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]                 
+ 19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 
+ 22                  15  1      4224  ultralytics.nn.modules.conv.Conv             [64, 64, 1]                   
+ 23                  18  1     16640  ultralytics.nn.modules.conv.Conv             [128, 128, 1]                 
+ 24                  21  1     66048  ultralytics.nn.modules.conv.Conv             [256, 256, 1]                 
+ 25        [15, 18, 21]  1    752482  ultralytics.nn.modules.head.Detect           [6, [64, 128, 256]]           
+✅ [FTInfer] cm权重已初始化: [1.0, 0.5, 0.3333333432674408, 0.25]
+ 26        [22, 23, 24]  1     24354  ultralytics.nn.modules.network.Filter.FTInfer[6, 4, [64, 128, 256]]        
+
+🔍 [_predict_once] 检测到 2 个检测模块:
+   - 层25: Detect, 当前stride=tensor([0., 0., 0.])
+   - 层26: FTInfer, 当前stride=tensor([0., 0., 0.])
+🔧 [stride计算] 动态计算stride: tensor([ 8., 16., 32.])
+   基于输出尺寸: [torch.Size([1, 70, 32, 32]), torch.Size([1, 70, 16, 16]), torch.Size([1, 70, 8, 8])]
+🔧 [_predict_once] 设置 Detect (层25) stride = tensor([ 8., 16., 32.])
+🔧 [_predict_once] 设置 FTInfer (层26) stride = tensor([ 8., 16., 32.])
+🔧 初始化FTInfer偏置，检测层数: 3, Anchor数: 3
+  层 0: 3个anchor × 18维, 中心偏移=0, FT系数=0.01
+  层 1: 3个anchor × 18维, 中心偏移=0, FT系数=0.01
+  层 2: 3个anchor × 18维, 中心偏移=0, FT系数=0.01
+✅ FTInfer偏置初始化完成 (na=3)
+YOLOv8n-Fourier-Separated summary: 138 layers, 3,123,284 parameters, 3,123,268 gradients, 8.4 GFLOPs
+
+[34m[1mTensorBoard: [0mStart with 'tensorboard --logdir runs/detect/test_1epoch', view at http://localhost:6006/
+Freezing layer 'model.25.dfl.conv.weight'
+[34m[1mAMP: [0mrunning Automatic Mixed Precision (AMP) checks with YOLOv8n...
+--- AutoBackend: PyTorch model loaded/created: <class 'ultralytics.nn.tasks.DetectionModel'> ---
+--- AutoBackend: About to potentially call model for the first time internally (if any implicit calls exist) ---
+--- AutoBackend: __init__ completed. PT=True, JIT=False, ONNX=False ---
+--- AutoBackend.warmup called (Entrance) ---
+    Warmup imgsz: (1, 3, 640, 640)
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([1, 3, 640, 640])
+--- AutoBackend.warmup called (Exit) ---
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([1, 3, 640, 480])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([1, 3, 640, 480])
+[34m[1mAMP: [0mchecks passed ✅
+[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels...:   0%|          | 0/4829 [00:00<?, ?it/s][0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 212 images, 0 backgrounds, 0 corrupt:   4%|▍         | 212/4829 [00[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 438 images, 0 backgrounds, 0 corrupt:   9%|▉         | 438/4829 [00[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 658 images, 0 backgrounds, 0 corrupt:  14%|█▎        | 658/4829 [00[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 865 images, 0 backgrounds, 0 corrupt:  18%|█▊        | 865/4829 [00[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 1064 images, 0 backgrounds, 0 corrupt:  22%|██▏       | 1064/4829 [[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 1257 images, 0 backgrounds, 0 corrupt:  26%|██▌       | 1257/4829 [[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 1439 images, 7 backgrounds, 0 corrupt:  30%|██▉       | 1446/4829 [[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 1624 images, 7 backgrounds, 0 corrupt:  34%|███▍      | 1631/4829 [[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 1820 images, 7 backgrounds, 0 corrupt:  38%|███▊      | 1827/4829 [[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 2012 images, 31 backgrounds, 0 corrupt:  42%|████▏     | 2043/4829 [0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 2175 images, 124 backgrounds, 0 corrupt:  48%|████▊     | 2299/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 2346 images, 192 backgrounds, 0 corrupt:  53%|█████▎    | 2538/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 2568 images, 192 backgrounds, 0 corrupt:  57%|█████▋    | 2760/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 2782 images, 194 backgrounds, 0 corrupt:  62%|██████▏   | 2976/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 2914 images, 295 backgrounds, 0 corrupt:  66%|██████▋   | 3209/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 3060 images, 370 backgrounds, 0 corrupt:  71%|███████   | 3430/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 3267 images, 377 backgrounds, 0 corrupt:  75%|███████▌  | 3644/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 3367 images, 519 backgrounds, 0 corrupt:  80%|████████  | 3886/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 3504 images, 597 backgrounds, 0 corrupt:  85%|████████▍ | 4101/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 3673 images, 640 backgrounds, 0 corrupt:  89%|████████▉ | 4313/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 3881 images, 640 backgrounds, 0 corrupt:  94%|█████████▎| 4521/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 4074 images, 640 backgrounds, 0 corrupt:  98%|█████████▊| 4714/4829[0m[34m[1mtrain: [0mScanning /root/autodl-tmp/calibration_dataset/train/labels... 4189 images, 640 backgrounds, 0 corrupt: 100%|██████████| 4829/4829[0m[34m[1mtrain: [0mNew cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+[34m[1mtrain: [0mLoading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+[34m[1mtrain: [0mFourier coefficients loaded successfully!
+
+[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels...:   0%|          | 0/1185 [00:00<?, ?it/s][0m[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels... 195 images, 0 backgrounds, 0 corrupt:  16%|█▋        | 195/1185 [00:0[0m[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels... 389 images, 0 backgrounds, 0 corrupt:  33%|███▎      | 389/1185 [00:0[0m[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels... 598 images, 1 backgrounds, 0 corrupt:  51%|█████     | 599/1185 [00:0[0m[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels... 796 images, 1 backgrounds, 0 corrupt:  67%|██████▋   | 797/1185 [00:0[0m[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels... 988 images, 1 backgrounds, 0 corrupt:  83%|████████▎ | 989/1185 [00:0[0m[34m[1mval: [0mScanning /root/autodl-tmp/calibration_dataset/valid/labels... 1184 images, 1 backgrounds, 0 corrupt: 100%|██████████| 1185/1185 [00[0m[34m[1mval: [0mNew cache created: /root/autodl-tmp/calibration_dataset/valid/labels.cache
+[34m[1mval: [0mLoading Fourier coefficients (ft_coef=4)...
+[34m[1mval: [0mFourier coefficients loaded successfully!
+
+✅ [DetectionTrainer] 检测到FTInfer头，扩展loss_names: ('box_loss', 'cls_loss', 'dfl_loss', 'ft_xy_loss', 'ft_coef_loss', 'ft_total_loss')
+Plotting labels to runs/detect/test_1epoch/labels.jpg... 
+[34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically... 
+[34m[1moptimizer:[0m AdamW(lr=0.001, momentum=0.9) with parameter groups 60 weight(decay=0.0), 70 weight(decay=0.0005), 69 bias(decay=0.0)
+[34m[1mTensorBoard: [0mmodel graph visualization added ✅
+Image sizes 640 train, 640 val
+Using 8 dataloader workers
+Logging results to [1mruns/detect/test_1epoch[0m
+Starting training for 1 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/604 [00:00<?, ?it/s]        1/1      1.57G      4.138      5.334      4.171     0.1574     0.0926    0.01611         25        640:   0%|          | 0/604 [        1/1      1.57G      4.138      5.334      4.171     0.1574     0.0926    0.01611         25        640:   0%|          | 1/604 [        1/1      1.57G      3.898      5.231      4.242      0.161    0.08349    0.01643         27        640:   0%|          | 1/604 [        1/1      1.57G      3.898      5.231      4.242      0.161    0.08349    0.01643         27        640:   0%|          | 2/604 [        1/1      1.57G      4.035      5.398      4.231     0.1583    0.09999    0.01623         17        640:   0%|          | 2/604 [        1/1      1.57G      4.035      5.398      4.231     0.1583    0.09999    0.01623         17        640:   0%|          | 3/604 [        1/1      1.58G      4.175       5.49      4.214     0.1609     0.1207    0.01657         17        640:   0%|          | 3/604 [        1/1      1.58G      4.175       5.49      4.214     0.1609     0.1207    0.01657         17        640:   1%|          | 4/604 [        1/1      1.58G      4.224      5.471      4.233     0.1567     0.1098    0.01611         28        640:   1%|          | 4/604 [        1/1      1.58G      4.224      5.471      4.233     0.1567     0.1098    0.01611         28        640:   1%|          | 5/604 [        1/1      1.58G      4.342      5.491      4.224      0.156    0.09896    0.01599         36        640:   1%|          | 5/604 [        1/1      1.58G      4.342      5.491      4.224      0.156    0.09896    0.01599         36        640:   1%|          | 6/604 [        1/1      1.58G      4.311      5.492      4.227     0.1558    0.09943    0.01598         19        640:   1%|          | 6/604 [        1/1      1.58G      4.251      5.521      4.262     0.1539    0.09713    0.01578         16        640:   1%|          | 6/604 [        1/1      1.58G      4.251      5.521      4.262     0.1539    0.09713    0.01578         16        640:   1%|▏         | 8/604 [        1/1      1.58G      4.198       5.47      4.256     0.1514    0.09084     0.0155         30        640:   1%|▏         | 8/604 [        1/1      1.58G      4.177      5.469      4.247     0.1527    0.08649    0.01561         18        640:   1%|▏         | 8/604 [        1/1      1.58G      4.177      5.469      4.247     0.1527    0.08649    0.01561         18        640:   2%|▏         | 10/604         1/1      1.58G      4.175      5.457      4.255     0.1511    0.08629    0.01546         22        640:   2%|▏         | 10/604         1/1      1.58G      4.255      5.515      4.258     0.1484    0.08377    0.01518         20        640:   2%|▏         | 10/604         1/1      1.58G      4.255      5.515      4.258     0.1484    0.08377    0.01518         20        640:   2%|▏         | 12/604         1/1      1.58G      4.298      5.559      4.255     0.1496    0.08623    0.01531         17        640:   2%|▏         | 12/604         1/1      1.58G      4.256      5.545      4.248     0.1506    0.08569    0.01541         22        640:   2%|▏         | 12/604         1/1      1.58G      4.256      5.545      4.248     0.1506    0.08569    0.01541         22        640:   2%|▏         | 14/604         1/1      1.58G      4.253      5.549      4.246     0.1541    0.08359    0.01574         30        640:   2%|▏         | 14/604         1/1      1.58G      4.232      5.513      4.249     0.1528    0.08292    0.01561         28        640:   2%|▏         | 14/604         1/1      1.58G      4.232      5.513      4.249     0.1528    0.08292    0.01561         28        640:   3%|▎         | 16/604         1/1      1.58G       4.24      5.528      4.252     0.1519    0.08249    0.01552         17        640:   3%|▎         | 16/604         1/1      1.58G       4.31      5.568      4.249     0.1499    0.08313    0.01532         25        640:   3%|▎         | 16/604         1/1      1.58G       4.31      5.568      4.249     0.1499    0.08313    0.01532         25        640:   3%|▎         | 18/604         1/1      1.58G      4.318      5.543      4.246     0.1494    0.08204    0.01527         38        640:   3%|▎         | 18/604         1/1      1.58G      4.294      5.527      4.248     0.1497    0.08105    0.01529         20        640:   3%|▎         | 18/604         1/1      1.58G      4.294      5.527      4.248     0.1497    0.08105    0.01529         20        640:   3%|▎         | 20/604         1/1      1.58G      4.289      5.512      4.255     0.1507    0.08138    0.01539         29        640:   3%|▎         | 20/604         1/1      1.58G      4.297      5.523      4.251      0.151    0.08439    0.01544         18        640:   3%|▎         | 20/604         1/1      1.58G      4.297      5.523      4.251      0.151    0.08439    0.01544         18        640:   4%|▎         | 22/604         1/1      1.58G      4.316      5.547      4.247     0.1498    0.08241    0.01531         20        640:   4%|▎         | 22/604         1/1      1.58G      4.347      5.548      4.243     0.1497    0.08289     0.0153         29        640:   4%|▎         | 22/604         1/1      1.58G      4.347      5.548      4.243     0.1497    0.08289     0.0153         29        640:   4%|▍         | 24/604         1/1      1.58G      4.352      5.546       4.24     0.1498    0.08231    0.01531         28        640:   4%|▍         | 24/604         1/1      1.58G      4.346      5.536      4.242     0.1494    0.08152    0.01527         24        640:   4%|▍         | 24/604         1/1      1.58G      4.346      5.536      4.242     0.1494    0.08152    0.01527         24        640:   4%|▍         | 26/604         1/1      1.58G      4.312      5.512       4.24     0.1498    0.08525    0.01532         39        640:   4%|▍         | 26/604         1/1      1.58G      4.318      5.516      4.238     0.1495    0.08551    0.01529         25        640:   4%|▍         | 26/604         1/1      1.58G      4.318      5.516      4.238     0.1495    0.08551    0.01529         25        640:   5%|▍         | 28/604         1/1      1.58G      4.296      5.508      4.235     0.1499    0.08557    0.01533         15        640:   5%|▍         | 28/604         1/1      1.58G      4.283      5.505      4.234     0.1488    0.08397    0.01521         18        640:   5%|▍         | 28/604         1/1      1.58G      4.283      5.505      4.234     0.1488    0.08397    0.01521         18        640:   5%|▍         | 30/604         1/1      1.58G      4.295        5.5      4.231     0.1484    0.08202    0.01516         19        640:   5%|▍         | 30/604         1/1      1.58G       4.31      5.524      4.228     0.1493    0.08179    0.01526         18        640:   5%|▍         | 30/604         1/1      1.58G       4.31      5.524      4.228     0.1493    0.08179    0.01526         18        640:   5%|▌         | 32/604         1/1      1.58G      4.295      5.521      4.227     0.1494    0.08117    0.01526         21        640:   5%|▌         | 32/604         1/1      1.58G      4.285      5.511      4.231     0.1488    0.08175    0.01521         24        640:   5%|▌         | 32/604         1/1      1.58G      4.285      5.511      4.231     0.1488    0.08175    0.01521         24        640:   6%|▌         | 34/604         1/1      1.58G      4.292      5.517      4.229     0.1491    0.08189    0.01523         19        640:   6%|▌         | 34/604         1/1      1.58G      4.307      5.528      4.233     0.1483    0.08113    0.01516         33        640:   6%|▌         | 34/604         1/1      1.58G      4.307      5.528      4.233     0.1483    0.08113    0.01516         33        640:   6%|▌         | 36/604         1/1      1.58G      4.299      5.516      4.232     0.1475    0.07983    0.01507         25        640:   6%|▌         | 36/604         1/1      1.58G      4.299      5.516       4.23     0.1469    0.07949    0.01501         22        640:   6%|▌         | 36/604         1/1      1.58G      4.299      5.516       4.23     0.1469    0.07949    0.01501         22        640:   6%|▋         | 38/604         1/1      1.58G      4.283      5.519      4.237     0.1468    0.08107      0.015         17        640:   6%|▋         | 38/604         1/1      1.58G      4.297      5.523      4.236     0.1469    0.08029    0.01501         20        640:   6%|▋         | 38/604         1/1      1.58G      4.297      5.523      4.236     0.1469    0.08029    0.01501         20        640:   7%|▋         | 40/604         1/1      1.58G      4.298      5.525      4.234     0.1473    0.08083    0.01506         17        640:   7%|▋         | 40/604         1/1      1.58G      4.293      5.522      4.237     0.1466    0.08009    0.01498         24        640:   7%|▋         | 40/604         1/1      1.58G      4.293      5.522      4.237     0.1466    0.08009    0.01498         24        640:   7%|▋         | 42/604         1/1      1.58G       4.29      5.516      4.235     0.1465    0.07963    0.01496         26        640:   7%|▋         | 42/604         1/1      1.58G      4.281      5.502      4.237     0.1469    0.07973    0.01501         30        640:   7%|▋         | 42/604         1/1      1.58G      4.281      5.502      4.237     0.1469    0.07973    0.01501         30        640:   7%|▋         | 44/604         1/1      1.58G      4.272       5.51      4.238     0.1475    0.07936    0.01507         15        640:   7%|▋         | 44/604         1/1      1.58G      4.283      5.514      4.236     0.1477     0.0798    0.01509         34        640:   7%|▋         | 44/604         1/1      1.58G      4.283      5.514      4.236     0.1477     0.0798    0.01509         34        640:   8%|▊         | 46/604         1/1      1.58G      4.294      5.508      4.234      0.148    0.07939    0.01512         28        640:   8%|▊         | 46/604         1/1      1.58G      4.293      5.505      4.232     0.1483    0.08038    0.01515         21        640:   8%|▊         | 46/604         1/1      1.58G      4.293      5.505      4.232     0.1483    0.08038    0.01515         21        640:   8%|▊         | 48/604         1/1      1.58G      4.306      5.499       4.23     0.1487    0.07929    0.01518         38        640:   8%|▊         | 48/604         1/1      1.58G       4.31      5.507      4.228     0.1481    0.07863    0.01512         21        640:   8%|▊         | 48/604         1/1      1.58G       4.31      5.507      4.228     0.1481    0.07863    0.01512         21        640:   8%|▊         | 50/604         1/1      1.58G       4.31      5.501      4.228     0.1493    0.07966    0.01525         26        640:   8%|▊         | 50/604         1/1      1.58G       4.31      5.501      4.228     0.1493    0.07966    0.01525         26        640:   8%|▊         | 51/604         1/1      1.58G      4.331      5.502      4.226     0.1481    0.07912    0.01512         41        640:   8%|▊         | 51/604         1/1      1.58G      4.331      5.502      4.226     0.1481    0.07912    0.01512         41        640:   9%|▊         | 52/604         1/1      1.58G      4.334      5.518      4.225     0.1476    0.07895    0.01508         19        640:   9%|▊         | 52/604         1/1      1.58G      4.339      5.509      4.223     0.1479    0.07882     0.0151         32        640:   9%|▊         | 52/604         1/1      1.58G      4.339      5.509      4.223     0.1479    0.07882     0.0151         32        640:   9%|▉         | 54/604         1/1      1.58G      4.336      5.503      4.222     0.1485    0.07924    0.01516         25        640:   9%|▉         | 54/604         1/1      1.58G       4.34      5.504      4.223     0.1487    0.08031    0.01519         24        640:   9%|▉         | 54/604         1/1      1.58G       4.34      5.504      4.223     0.1487    0.08031    0.01519         24        640:   9%|▉         | 56/604         1/1      1.58G      4.338      5.505      4.223     0.1496    0.08092    0.01528         18        640:   9%|▉         | 56/604         1/1      1.58G       4.34      5.503      4.222     0.1491    0.08097    0.01524         23        640:   9%|▉         | 56/604         1/1      1.58G       4.34      5.503      4.222     0.1491    0.08097    0.01524         23        640:  10%|▉         | 58/604         1/1      1.58G      4.337      5.498      4.222     0.1489    0.08055    0.01522         29        640:  10%|▉         | 58/604         1/1      1.58G      4.334      5.492      4.221     0.1492    0.08071    0.01525         23        640:  10%|▉         | 58/604         1/1      1.58G      4.334      5.492      4.221     0.1492    0.08071    0.01525         23        640:  10%|▉         | 60/604         1/1      1.58G      4.334      5.484       4.22     0.1495    0.08162    0.01528         35        640:  10%|▉         | 60/604         1/1      1.58G      4.335      5.482      4.218     0.1492    0.08124    0.01524         24        640:  10%|▉         | 60/604         1/1      1.58G      4.335      5.482      4.218     0.1492    0.08124    0.01524         24        640:  10%|█         | 62/604         1/1      1.58G       4.34       5.48      4.217     0.1488    0.08084     0.0152         30        640:  10%|█         | 62/604         1/1      1.58G      4.341      5.479      4.215     0.1487    0.08106     0.0152         29        640:  10%|█         | 62/604         1/1      1.58G      4.341      5.479      4.215     0.1487    0.08106     0.0152         29        640:  11%|█         | 64/604         1/1      1.58G      4.336      5.478      4.215     0.1486    0.08064    0.01518         17        640:  11%|█         | 64/604         1/1      1.58G      4.335      5.476      4.213     0.1493     0.0812    0.01525         19        640:  11%|█         | 64/604         1/1      1.58G      4.335      5.476      4.213     0.1493     0.0812    0.01525         19        640:  11%|█         | 66/604         1/1      1.58G      4.344      5.481      4.211     0.1485    0.08045    0.01517         24        640:  11%|█         | 66/604         1/1      1.58G      4.336       5.48      4.209     0.1483    0.07979    0.01515         22        640:  11%|█         | 66/604         1/1      1.58G      4.336       5.48      4.209     0.1483    0.07979    0.01515         22        640:  11%|█▏        | 68/604         1/1      1.58G      4.331      5.473      4.209     0.1492    0.08018    0.01524         18        640:  11%|█▏        | 68/604         1/1      1.58G      4.339      5.511      4.208      0.149    0.07997    0.01522         19        640:  11%|█▏        | 68/604         1/1      1.58G      4.339      5.511      4.208      0.149    0.07997    0.01522         19        640:  12%|█▏        | 70/604         1/1      1.58G      4.341       5.51      4.207     0.1491    0.08001    0.01523         19        640:  12%|█▏        | 70/604         1/1      1.58G      4.347      5.516      4.205     0.1495    0.08019    0.01527         24        640:  12%|█▏        | 70/604         1/1      1.58G      4.347      5.516      4.205     0.1495    0.08019    0.01527         24        640:  12%|█▏        | 72/604         1/1      1.58G      4.356      5.515      4.204     0.1497    0.08035    0.01529         26        640:  12%|█▏        | 72/604         1/1      1.58G      4.361      5.514      4.204     0.1494    0.08062    0.01527         25        640:  12%|█▏        | 72/604         1/1      1.58G      4.361      5.514      4.204     0.1494    0.08062    0.01527         25        640:  12%|█▏        | 74/604         1/1      1.58G       4.36       5.51      4.203     0.1495     0.0807    0.01527         18        640:  12%|█▏        | 74/604         1/1      1.58G      4.355      5.501      4.201      0.149    0.08022    0.01522         28        640:  12%|█▏        | 74/604         1/1      1.58G      4.355      5.501      4.201      0.149    0.08022    0.01522         28        640:  13%|█▎        | 76/604         1/1      1.58G      4.358      5.494        4.2     0.1491    0.08089    0.01523         38        640:  13%|█▎        | 76/604         1/1      1.58G      4.364      5.492        4.2     0.1488    0.08059    0.01521         41        640:  13%|█▎        | 76/604         1/1      1.58G      4.364      5.492        4.2     0.1488    0.08059    0.01521         41        640:  13%|█▎        | 78/604         1/1      1.58G      4.363      5.487        4.2     0.1485    0.08003    0.01517         24        640:  13%|█▎        | 78/604         1/1      1.58G      4.364      5.479      4.199     0.1483    0.07994    0.01515         33        640:  13%|█▎        | 78/604         1/1      1.58G      4.364      5.479      4.199     0.1483    0.07994    0.01515         33        640:  13%|█▎        | 80/604         1/1      1.58G      4.367      5.474      4.197      0.148    0.07958    0.01512         35        640:  13%|█▎        | 80/604         1/1      1.58G      4.371      5.471      4.195      0.148    0.07947    0.01512         30        640:  13%|█▎        | 80/604         1/1      1.58G      4.371      5.471      4.195      0.148    0.07947    0.01512         30        640:  14%|█▎        | 82/604         1/1      1.58G      4.366      5.478      4.194     0.1479    0.07942     0.0151         23        640:  14%|█▎        | 82/604         1/1      1.58G      4.362      5.478      4.193     0.1475    0.07891    0.01506         17        640:  14%|█▎        | 82/604         1/1      1.58G      4.362      5.478      4.193     0.1475    0.07891    0.01506         17        640:  14%|█▍        | 84/604         1/1      1.58G       4.35      5.478      4.192      0.147    0.07859    0.01501         16        640:  14%|█▍        | 84/604         1/1      1.58G      4.361       5.49      4.191     0.1468    0.07833    0.01499         19        640:  14%|█▍        | 84/604         1/1      1.58G      4.361       5.49      4.191     0.1468    0.07833    0.01499         19        640:  14%|█▍        | 86/604         1/1      1.58G      4.357      5.487      4.189     0.1469    0.07816      0.015         25        640:  14%|█▍        | 86/604         1/1      1.58G      4.352      5.485      4.189      0.147    0.07795    0.01501         17        640:  14%|█▍        | 86/604         1/1      1.58G      4.352      5.485      4.189      0.147    0.07795    0.01501         17        640:  15%|█▍        | 88/604         1/1      1.58G      4.349       5.48      4.186     0.1475    0.07835    0.01506         20        640:  15%|█▍        | 88/604         1/1      1.58G      4.351      5.484      4.184     0.1476    0.07834    0.01507         15        640:  15%|█▍        | 88/604         1/1      1.58G      4.351      5.484      4.184     0.1476    0.07834    0.01507         15        640:  15%|█▍        | 90/604         1/1      1.58G      4.347      5.479      4.183     0.1476    0.07838    0.01507         23        640:  15%|█▍        | 90/604         1/1      1.58G      4.344      5.478      4.181     0.1473    0.07792    0.01505         21        640:  15%|█▍        | 90/604         1/1      1.58G      4.344      5.478      4.181     0.1473    0.07792    0.01505         21        640:  15%|█▌        | 92/604         1/1      1.58G      4.355       5.49      4.181     0.1475    0.07794    0.01507         15        640:  15%|█▌        | 92/604         1/1      1.58G      4.354      5.492       4.18     0.1477    0.07772    0.01508         13        640:  15%|█▌        | 92/604         1/1      1.58G      4.354      5.492       4.18     0.1477    0.07772    0.01508         13        640:  16%|█▌        | 94/604         1/1      1.58G       4.35      5.487       4.18     0.1478    0.07808    0.01509         28        640:  16%|█▌        | 94/604         1/1      1.58G      4.346      5.492      4.179     0.1476     0.0781    0.01507         24        640:  16%|█▌        | 94/604         1/1      1.58G      4.346      5.492      4.179     0.1476     0.0781    0.01507         24        640:  16%|█▌        | 96/604         1/1      1.58G      4.349      5.492      4.177     0.1474    0.07772    0.01505         19        640:  16%|█▌        | 96/604         1/1      1.58G      4.348       5.49      4.176     0.1475    0.07792    0.01506         21        640:  16%|█▌        | 96/604         1/1      1.58G      4.348       5.49      4.176     0.1475    0.07792    0.01506         21        640:  16%|█▌        | 98/604         1/1      1.58G      4.338      5.481      4.175     0.1479    0.07822     0.0151         23        640:  16%|█▌        | 98/604         1/1      1.58G      4.336      5.481      4.175     0.1478     0.0783    0.01509         17        640:  16%|█▌        | 98/604         1/1      1.58G      4.336      5.481      4.175     0.1478     0.0783    0.01509         17        640:  17%|█▋        | 100/604        1/1      1.58G      4.337      5.477      4.173     0.1476    0.07803    0.01507         32        640:  17%|█▋        | 100/604        1/1      1.58G      4.336      5.473      4.173     0.1473    0.07803    0.01504         25        640:  17%|█▋        | 100/604        1/1      1.58G      4.336      5.473      4.173     0.1473    0.07803    0.01504         25        640:  17%|█▋        | 102/604        1/1      1.58G      4.336      5.468      4.172     0.1472    0.07789    0.01503         40        640:  17%|█▋        | 102/604        1/1      1.58G      4.334      5.463      4.172     0.1473    0.07821    0.01504         25        640:  17%|█▋        | 102/604        1/1      1.58G      4.334      5.463      4.172     0.1473    0.07821    0.01504         25        640:  17%|█▋        | 104/604        1/1      1.58G      4.325      5.463      4.171     0.1472    0.07825    0.01503         13        640:  17%|█▋        | 104/604        1/1      1.58G      4.319      5.458       4.17      0.147    0.07787    0.01501         19        640:  17%|█▋        | 104/604        1/1      1.58G      4.319      5.458       4.17      0.147    0.07787    0.01501         19        640:  18%|█▊        | 106/604        1/1      1.58G      4.316      5.455      4.169     0.1472    0.07785    0.01504         18        640:  18%|█▊        | 106/604        1/1      1.58G       4.31      5.459      4.168     0.1469    0.07749      0.015         12        640:  18%|█▊        | 106/604        1/1      1.58G       4.31      5.459      4.168     0.1469    0.07749      0.015         12        640:  18%|█▊        | 108/604        1/1      1.58G       4.31      5.451      4.166     0.1468     0.0775    0.01499         38        640:  18%|█▊        | 108/604        1/1      1.58G       4.31      5.446      4.163     0.1467    0.07714    0.01497         27        640:  18%|█▊        | 108/604        1/1      1.58G       4.31      5.446      4.163     0.1467    0.07714    0.01497         27        640:  18%|█▊        | 110/604        1/1      1.58G      4.307      5.446      4.163     0.1473    0.07835    0.01504         13        640:  18%|█▊        | 110/604        1/1      1.58G      4.305      5.443      4.161     0.1475    0.07895    0.01507         20        640:  18%|█▊        | 110/604        1/1      1.58G      4.305      5.443      4.161     0.1475    0.07895    0.01507         20        640:  19%|█▊        | 112/604        1/1      1.58G      4.303      5.442       4.16     0.1473     0.0787    0.01505         23        640:  19%|█▊        | 112/604        1/1      1.58G      4.303      5.438      4.159     0.1472    0.07862    0.01504         27        640:  19%|█▊        | 112/604        1/1      1.58G      4.303      5.438      4.159     0.1472    0.07862    0.01504         27        640:  19%|█▉        | 114/604        1/1      1.58G      4.305      5.443      4.155     0.1468    0.07835    0.01499         15        640:  19%|█▉        | 114/604        1/1      1.58G      4.293      5.448      4.155     0.1468    0.07844    0.01499          7        640:  19%|█▉        | 114/604        1/1      1.58G      4.293      5.448      4.155     0.1468    0.07844    0.01499          7        640:  19%|█▉        | 116/604        1/1      1.58G      4.301      5.444      4.153     0.1467    0.07846    0.01499         48        640:  19%|█▉        | 116/604        1/1      1.58G      4.298       5.44      4.152     0.1467    0.07859    0.01499         21        640:  19%|█▉        | 116/604        1/1      1.58G      4.298       5.44      4.152     0.1467    0.07859    0.01499         21        640:  20%|█▉        | 118/604        1/1      1.58G      4.294      5.437      4.151     0.1466    0.07865    0.01498         20        640:  20%|█▉        | 118/604        1/1      1.58G      4.292      5.442       4.15      0.147    0.07948    0.01502         11        640:  20%|█▉        | 118/604        1/1      1.58G      4.292      5.442       4.15      0.147    0.07948    0.01502         11        640:  20%|█▉        | 120/604        1/1      1.58G      4.287      5.429       4.15     0.1472    0.07964    0.01504         29        640:  20%|█▉        | 120/604        1/1      1.58G      4.281      5.424       4.15      0.147    0.07939    0.01502         36        640:  20%|█▉        | 120/604        1/1      1.58G      4.281      5.424       4.15      0.147    0.07939    0.01502         36        640:  20%|██        | 122/604        1/1      1.58G      4.279      5.409      4.152     0.1468     0.0793      0.015         29        640:  20%|██        | 122/604        1/1      1.58G      4.271      5.404      4.153     0.1464    0.07916    0.01495         12        640:  20%|██        | 122/604        1/1      1.58G      4.271      5.404      4.153     0.1464    0.07916    0.01495         12        640:  21%|██        | 124/604        1/1      1.58G      4.269      5.404      4.151     0.1461    0.07909    0.01493         19        640:  21%|██        | 124/604        1/1      1.58G      4.263        5.4      4.151     0.1463    0.07957    0.01494         17        640:  21%|██        | 124/604        1/1      1.58G      4.263        5.4      4.151     0.1463    0.07957    0.01494         17        640:  21%|██        | 126/604        1/1      1.58G      4.258      5.392      4.149     0.1464    0.07973    0.01496         31        640:  21%|██        | 126/604        1/1      1.58G      4.249      5.385      4.148     0.1462    0.07968    0.01494         26        640:  21%|██        | 126/604        1/1      1.58G      4.249      5.385      4.148     0.1462    0.07968    0.01494         26        640:  21%|██        | 128/604        1/1      1.58G      4.242      5.384      4.147     0.1463    0.07988    0.01495         21        640:  21%|██        | 128/604        1/1      1.58G      4.237      5.381      4.147     0.1464     0.0797    0.01496         23        640:  21%|██        | 128/604        1/1      1.58G      4.237      5.381      4.147     0.1464     0.0797    0.01496         23        640:  22%|██▏       | 130/604
+🔍 [init_criterion] 检查检测头 stride:
+   - Detect (层25): stride = tensor([ 8., 16., 32.])
+   - FTInfer (层26): stride = tensor([ 8., 16., 32.])
+   - DetectionModel.stride: tensor([ 8., 16., 32.])
+✅ [DetectionModel] 启用改进的傅里叶损失 (end_to_end_fourier_loss_improved)
+   - 简单有效的实现（已验证results3: 0.612）
+   - 适合YOLOv8的anchor-free特性
+   - ft_coef_weight: 0.004, ft_xy_weight: 0.1
+   - n_loop: 8, use_gradient_stop: False
+✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=0.1, ft_coef_weight=0.004, n_loop=8, cm=启用
+✅ 双检测头模型：使用全部6个输出(Detect+FTInfer)进行傅里叶损失计算
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+
+🎯 [统一Fourier Loss]:
+   - fg_mask shape: torch.Size([8, 8400])
+   - fg_mask正样本数: 245
+   - fourier_targets shape: torch.Size([25, 18])
+   - anchor_points shape: torch.Size([8400, 2])
+
+🔍 [维度匹配调试]:
+   - fg_mask原始: torch.Size([8, 8400])
+   - fg_mask扩展后: torch.Size([8, 25200])
+   - all_ft_preds: torch.Size([8, 25200, 18])
+   - ✅ 维度匹配: 25200 == 25200
+✅ [统一匹配] 匹配样本数: 735
+
+✅ [系数对比] 直接比较归一化值:
+   - 预测范围: [-1.000, 1.000]
+   - 目标范围: [-0.256, 0.182]
+   - 预测均值: 0.1326
+   - 目标均值: 0.0122
+
+🔍 [Fourier Loss Debug - Batch 1]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([25, 18])
+   - fourier_targets non-zero: 25
+   - fg_mask.sum(): 245
+   - fourier_xy_loss: 0.157363
+   - fourier_coef_loss: 0.092596
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.016107
+   📊 Detection loss total: 111.998306
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5518, cls=10.6675, dfl=2.7805
+
+🔍 [Fourier Loss Debug - Batch 11]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([22, 18])
+   - fourier_targets non-zero: 22
+   - fg_mask.sum(): 220
+   - fourier_xy_loss: 0.135497
+   - fourier_coef_loss: 0.084302
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.013887
+   📊 Detection loss total: 112.863235
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5536, cls=10.6625, dfl=2.8918
+
+🔍 [Fourier Loss Debug - Batch 21]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([29, 18])
+   - fourier_targets non-zero: 29
+   - fg_mask.sum(): 272
+   - fourier_xy_loss: 0.170637
+   - fourier_coef_loss: 0.087973
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.017416
+   📊 Detection loss total: 111.314705
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.5585, cls=10.4328, dfl=2.9231
+
+🔍 [Fourier Loss Debug - Batch 31]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([19, 18])
+   - fourier_targets non-zero: 19
+   - fg_mask.sum(): 190
+   - fourier_xy_loss: 0.135242
+   - fourier_coef_loss: 0.023308
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.013617
+   📊 Detection loss total: 112.514709
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.6202, cls=10.6827, dfl=2.7614
+
+🔍 [Fourier Loss Debug - Batch 41]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([17, 18])
+   - fourier_targets non-zero: 17
+   - fg_mask.sum(): 170
+   - fourier_xy_loss: 0.164285
+   - fourier_coef_loss: 0.102569
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.016839
+   📊 Detection loss total: 116.264313
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5787, cls=11.1808, dfl=2.7735
+
+🔍 [Fourier Loss Debug - Batch 51]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([26, 18])
+   - fourier_targets non-zero: 26
+   - fg_mask.sum(): 255
+   - fourier_xy_loss: 0.208865
+   - fourier_coef_loss: 0.131550
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.021413
+   📊 Detection loss total: 110.301590
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.5742, cls=10.4015, dfl=2.8120
+
+🔍 [Fourier Loss Debug - Batch 61]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([35, 18])
+   - fourier_targets non-zero: 35
+   - fg_mask.sum(): 339
+   - fourier_xy_loss: 0.167188
+   - fourier_coef_loss: 0.136559
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.017265
+   📊 Detection loss total: 107.565155
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.5772, cls=10.0962, dfl=2.7722
+
+🔍 [Fourier Loss Debug - Batch 71]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([19, 18])
+   - fourier_targets non-zero: 19
+   - fg_mask.sum(): 190
+   - fourier_xy_loss: 0.156061
+   - fourier_coef_loss: 0.082737
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.015937
+   📊 Detection loss total: 113.665581
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5942, cls=10.8856, dfl=2.7284
+
+🔍 [Fourier Loss Debug - Batch 81]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([35, 18])
+   - fourier_targets non-zero: 35
+   - fg_mask.sum(): 346
+   - fourier_xy_loss: 0.124989
+   - fourier_coef_loss: 0.050941
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.012703
+   📊 Detection loss total: 107.048431
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.6191, cls=10.0601, dfl=2.7019
+
+🔍 [Fourier Loss Debug - Batch 91]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([23, 18])
+   - fourier_targets non-zero: 23
+   - fg_mask.sum(): 226
+   - fourier_xy_loss: 0.150822
+   - fourier_coef_loss: 0.082254
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.015411
+   📊 Detection loss total: 105.699356
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5324, cls=9.9825, dfl=2.6975
+
+🔍 [Fourier Loss Debug - Batch 101]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([32, 18])
+   - fourier_targets non-zero: 32
+   - fg_mask.sum(): 320
+   - fourier_xy_loss: 0.125626
+   - fourier_coef_loss: 0.050701
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.012765
+   📊 Detection loss total: 107.235847
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5977, cls=10.1205, dfl=2.6863
+
+🔍 [Fourier Loss Debug - Batch 111]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([13, 18])
+   - fourier_targets non-zero: 13
+   - fg_mask.sum(): 130
+   - fourier_xy_loss: 0.218422
+   - fourier_coef_loss: 0.210733
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.022685
+   📊 Detection loss total: 113.329544
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.5303, cls=10.8717, dfl=2.7642
+
+🔍 [Fourier Loss Debug - Batch 121]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([29, 18])
+   - fourier_targets non-zero: 29
+   - fg_mask.sum(): 289
+   - fourier_xy_loss: 0.166230
+   - fourier_coef_loss: 0.098765
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.017018
+   📊 Detection loss total: 88.035156
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4943, cls=7.7528, dfl=2.7574
+        1/1      1.58G      4.241      5.377      4.145     0.1464    0.07979    0.01496         34        640:  22%|██▏       | 130/604        1/1      1.59G      4.237      5.376      4.142     0.1465    0.07975    0.01497         17        640:  22%|██▏       | 130/604        1/1      1.59G      4.237      5.376      4.142     0.1465    0.07975    0.01497         17        640:  22%|██▏       | 132/604        1/1      1.59G      4.237      5.368      4.141     0.1463    0.07989    0.01495         26        640:  22%|██▏       | 132/604        1/1      1.59G      4.233      5.363       4.14     0.1466    0.08008    0.01498         34        640:  22%|██▏       | 132/604        1/1      1.59G      4.233      5.363       4.14     0.1466    0.08008    0.01498         34        640:  22%|██▏       | 134/604        1/1      1.59G       4.23      5.358      4.139     0.1466     0.0804    0.01498         17        640:  22%|██▏       | 134/604        1/1      1.59G      4.227      5.353      4.138     0.1463    0.08034    0.01495         37        640:  22%|██▏       | 134/604        1/1      1.59G      4.227      5.353      4.138     0.1463    0.08034    0.01495         37        640:  23%|██▎       | 136/604        1/1      1.59G      4.232       5.35      4.136     0.1462    0.08034    0.01495         44        640:  23%|██▎       | 136/604        1/1      1.59G      4.228      5.343      4.135     0.1463    0.08049    0.01495         41        640:  23%|██▎       | 136/604        1/1      1.59G      4.228      5.343      4.135     0.1463    0.08049    0.01495         41        640:  23%|██▎       | 138/604        1/1      1.59G      4.227      5.337      4.133     0.1462    0.08056    0.01494         31        640:  23%|██▎       | 138/604        1/1      1.59G       4.23      5.342      4.132      0.146    0.08052    0.01493         37        640:  23%|██▎       | 138/604        1/1      1.59G       4.23      5.342      4.132      0.146    0.08052    0.01493         37        640:  23%|██▎       | 140/604        1/1      1.59G      4.236      5.358      4.132     0.1462    0.08054    0.01494         25        640:  23%|██▎       | 140/604        1/1      1.59G      4.235      5.359       4.13     0.1464     0.0805    0.01496         13        640:  23%|██▎       | 140/604        1/1      1.59G      4.235      5.359       4.13     0.1464     0.0805    0.01496         13        640:  24%|██▎       | 142/604        1/1      1.59G      4.236      5.359      4.129     0.1464    0.08056    0.01496         21        640:  24%|██▎       | 142/604        1/1      1.59G      4.229      5.355      4.128     0.1468    0.08152    0.01501         16        640:  24%|██▎       | 142/604        1/1      1.59G      4.229      5.355      4.128     0.1468    0.08152    0.01501         16        640:  24%|██▍       | 144/604        1/1      1.59G      4.229      5.352      4.127     0.1468    0.08163    0.01501         23        640:  24%|██▍       | 144/604        1/1      1.59G      4.226      5.346      4.124      0.147    0.08169    0.01503         21        640:  24%|██▍       | 144/604        1/1      1.59G      4.226      5.346      4.124      0.147    0.08169    0.01503         21        640:  24%|██▍       | 146/604        1/1      1.59G      4.224      5.343      4.122     0.1468    0.08157    0.01501         29        640:  24%|██▍       | 146/604        1/1      1.59G      4.225       5.34      4.122     0.1465    0.08152    0.01497         36        640:  24%|██▍       | 146/604        1/1      1.59G      4.225       5.34      4.122     0.1465    0.08152    0.01497         36        640:  25%|██▍       | 148/604        1/1      1.59G      4.225      5.335       4.12     0.1463     0.0815    0.01496         32        640:  25%|██▍       | 148/604        1/1      1.59G      4.221      5.333      4.119     0.1463    0.08145    0.01496         24        640:  25%|██▍       | 148/604        1/1      1.59G      4.221      5.333      4.119     0.1463    0.08145    0.01496         24        640:  25%|██▍       | 150/604        1/1      1.59G      4.212      5.327      4.118     0.1464    0.08161    0.01497         23        640:  25%|██▍       | 150/604        1/1      1.59G      4.209      5.324      4.117     0.1461    0.08155    0.01493         23        640:  25%|██▍       | 150/604        1/1      1.59G      4.209      5.324      4.117     0.1461    0.08155    0.01493         23        640:  25%|██▌       | 152/604        1/1      1.59G      4.205      5.324      4.117      0.146    0.08177    0.01493         21        640:  25%|██▌       | 152/604        1/1      1.59G      4.203      5.321      4.116     0.1461    0.08186    0.01493         22        640:  25%|██▌       | 152/604        1/1      1.59G      4.203      5.321      4.116     0.1461    0.08186    0.01493         22        640:  25%|██▌       | 154/604        1/1      1.59G      4.201      5.317      4.113     0.1463    0.08204    0.01496         16        640:  25%|██▌       | 154/604        1/1      1.59G        4.2      5.311      4.111     0.1462    0.08201    0.01494         34        640:  25%|██▌       | 154/604        1/1      1.59G        4.2      5.311      4.111     0.1462    0.08201    0.01494         34        640:  26%|██▌       | 156/604        1/1      1.59G      4.205      5.312      4.109     0.1461    0.08202    0.01494         29        640:  26%|██▌       | 156/604        1/1      1.59G      4.205      5.317      4.109      0.146    0.08216    0.01493         23        640:  26%|██▌       | 156/604        1/1      1.59G      4.205      5.317      4.109      0.146    0.08216    0.01493         23        640:  26%|██▌       | 158/604        1/1      1.59G      4.205      5.312      4.106     0.1458      0.082    0.01491         25        640:  26%|██▌       | 158/604        1/1      1.59G      4.202      5.312      4.105     0.1457    0.08214     0.0149         18        640:  26%|██▌       | 158/604        1/1      1.59G      4.202      5.312      4.105     0.1457    0.08214     0.0149         18        640:  26%|██▋       | 160/604        1/1      1.59G      4.198      5.307      4.104     0.1455    0.08208    0.01488         14        640:  26%|██▋       | 160/604        1/1      1.59G      4.193      5.302      4.102     0.1454    0.08247    0.01487         32        640:  26%|██▋       | 160/604        1/1      1.59G      4.193      5.302      4.102     0.1454    0.08247    0.01487         32        640:  27%|██▋       | 162/604        1/1      1.59G      4.188      5.296      4.099     0.1454    0.08253    0.01487         22        640:  27%|██▋       | 162/604        1/1      1.59G      4.181      5.289      4.095     0.1457    0.08276     0.0149         15        640:  27%|██▋       | 162/604        1/1      1.59G      4.181      5.289      4.095     0.1457    0.08276     0.0149         15        640:  27%|██▋       | 164/604        1/1      1.59G      4.182      5.286      4.093     0.1455    0.08289    0.01488         33        640:  27%|██▋       | 164/604        1/1      1.59G      4.177       5.28      4.091     0.1459    0.08328    0.01492         21        640:  27%|██▋       | 164/604        1/1      1.59G      4.177       5.28      4.091     0.1459    0.08328    0.01492         21        640:  27%|██▋       | 166/604        1/1      1.59G      4.171      5.273       4.09     0.1459     0.0832    0.01492         24        640:  27%|██▋       | 166/604        1/1      1.59G      4.168      5.269      4.088     0.1458    0.08312    0.01491         29        640:  27%|██▋       | 166/604        1/1      1.59G      4.168      5.269      4.088     0.1458    0.08312    0.01491         29        640:  28%|██▊       | 168/604        1/1      1.59G      4.165      5.266      4.087     0.1457    0.08311     0.0149         38        640:  28%|██▊       | 168/604        1/1      1.59G      4.162       5.26      4.086     0.1457    0.08321     0.0149         38        640:  28%|██▊       | 168/604        1/1      1.59G      4.162       5.26      4.086     0.1457    0.08321     0.0149         38        640:  28%|██▊       | 170/604        1/1      1.59G      4.157      5.256      4.082     0.1453    0.08305    0.01487         20        640:  28%|██▊       | 170/604        1/1      1.59G      4.153      5.249      4.081     0.1452    0.08293    0.01485         25        640:  28%|██▊       | 170/604        1/1      1.59G      4.153      5.249      4.081     0.1452    0.08293    0.01485         25        640:  28%|██▊       | 172/604        1/1      1.59G      4.149      5.248       4.08     0.1453    0.08301    0.01486         20        640:  28%|██▊       | 172/604        1/1      1.59G      4.152      5.245      4.078     0.1453    0.08286    0.01486         26        640:  28%|██▊       | 172/604        1/1      1.59G      4.152      5.245      4.078     0.1453    0.08286    0.01486         26        640:  29%|██▉       | 174/604        1/1      1.59G      4.148      5.237      4.074     0.1451    0.08277    0.01484         42        640:  29%|██▉       | 174/604        1/1      1.59G      4.143      5.235      4.073     0.1453    0.08305    0.01486         17        640:  29%|██▉       | 174/604        1/1      1.59G      4.143      5.235      4.073     0.1453    0.08305    0.01486         17        640:  29%|██▉       | 176/604        1/1      1.59G      4.141      5.233      4.071     0.1454     0.0831    0.01487         27        640:  29%|██▉       | 176/604        1/1      1.59G       4.14      5.235       4.07     0.1456     0.0834    0.01489         15        640:  29%|██▉       | 176/604        1/1      1.59G       4.14      5.235       4.07     0.1456     0.0834    0.01489         15        640:  29%|██▉       | 178/604        1/1      1.59G      4.137      5.227      4.067     0.1454     0.0832    0.01487         28        640:  29%|██▉       | 178/604        1/1      1.59G      4.135      5.222      4.066     0.1454    0.08341    0.01488         21        640:  29%|██▉       | 178/604        1/1      1.59G      4.135      5.222      4.066     0.1454    0.08341    0.01488         21        640:  30%|██▉       | 180/604        1/1      1.59G      4.132      5.217      4.065     0.1455    0.08346    0.01488         37        640:  30%|██▉       | 180/604        1/1      1.59G      4.135      5.212      4.063     0.1455    0.08346    0.01488         35        640:  30%|██▉       | 180/604        1/1      1.59G      4.135      5.212      4.063     0.1455    0.08346    0.01488         35        640:  30%|███       | 182/604        1/1      1.59G      4.131      5.206      4.061     0.1453    0.08341    0.01486         43        640:  30%|███       | 182/604        1/1      1.59G      4.124      5.201      4.058     0.1452    0.08321    0.01486         19        640:  30%|███       | 182/604        1/1      1.59G      4.124      5.201      4.058     0.1452    0.08321    0.01486         19        640:  30%|███       | 184/604        1/1      1.59G      4.121      5.198      4.057     0.1452     0.0832    0.01485         21        640:  30%|███       | 184/604        1/1      1.59G      4.119      5.193      4.056      0.145    0.08315    0.01483         22        640:  30%|███       | 184/604        1/1      1.59G      4.119      5.193      4.056      0.145    0.08315    0.01483         22        640:  31%|███       | 186/604        1/1      1.59G      4.118      5.192      4.055     0.1449    0.08313    0.01482         23        640:  31%|███       | 186/604        1/1      1.59G      4.114      5.186      4.053      0.145    0.08336    0.01484         22        640:  31%|███       | 186/604        1/1      1.59G      4.114      5.186      4.053      0.145    0.08336    0.01484         22        640:  31%|███       | 188/604        1/1      1.59G       4.11      5.182      4.052     0.1449    0.08317    0.01482         52        640:  31%|███       | 188/604        1/1      1.59G      4.109      5.178       4.05     0.1447    0.08316    0.01481         27        640:  31%|███       | 188/604        1/1      1.59G      4.109      5.178       4.05     0.1447    0.08316    0.01481         27        640:  31%|███▏      | 190/604        1/1      1.59G      4.106      5.182      4.051     0.1446    0.08338     0.0148          9        640:  31%|███▏      | 190/604        1/1      1.59G      4.103      5.186      4.051     0.1446    0.08327     0.0148         16        640:  31%|███▏      | 190/604        1/1      1.59G      4.103      5.186      4.051     0.1446    0.08327     0.0148         16        640:  32%|███▏      | 192/604        1/1      1.59G      4.107      5.189       4.05     0.1443    0.08317    0.01477         28        640:  32%|███▏      | 192/604        1/1      1.59G        4.1      5.183      4.048     0.1444    0.08335    0.01477         20        640:  32%|███▏      | 192/604        1/1      1.59G        4.1      5.183      4.048     0.1444    0.08335    0.01477         20        640:  32%|███▏      | 194/604        1/1      1.59G      4.095      5.176      4.047     0.1447     0.0839    0.01481         17        640:  32%|███▏      | 194/604        1/1      1.59G      4.097      5.179      4.046     0.1446    0.08389    0.01479         21        640:  32%|███▏      | 194/604        1/1      1.59G      4.097      5.179      4.046     0.1446    0.08389    0.01479         21        640:  32%|███▏      | 196/604        1/1      1.59G      4.098      5.176      4.044     0.1444    0.08386    0.01478         28        640:  32%|███▏      | 196/604        1/1      1.59G      4.092      5.166      4.043     0.1443    0.08369    0.01477         25        640:  32%|███▏      | 196/604        1/1      1.59G      4.092      5.166      4.043     0.1443    0.08369    0.01477         25        640:  33%|███▎      | 198/604        1/1      1.59G      4.089      5.166      4.041     0.1442    0.08364    0.01476         13        640:  33%|███▎      | 198/604        1/1      1.59G      4.085      5.161       4.04     0.1443    0.08365    0.01476         23        640:  33%|███▎      | 198/604        1/1      1.59G      4.085      5.161       4.04     0.1443    0.08365    0.01476         23        640:  33%|███▎      | 200/604        1/1      1.59G      4.082      5.157      4.038     0.1443    0.08398    0.01477         17        640:  33%|███▎      | 200/604        1/1      1.59G      4.079      5.156      4.038     0.1443     0.0841    0.01477         27        640:  33%|███▎      | 200/604        1/1      1.59G      4.079      5.156      4.038     0.1443     0.0841    0.01477         27        640:  33%|███▎      | 202/604        1/1      1.59G      4.076      5.153      4.035     0.1444     0.0841    0.01477         22        640:  33%|███▎      | 202/604        1/1      1.59G      4.071       5.15      4.032     0.1443    0.08425    0.01477         13        640:  33%|███▎      | 202/604        1/1      1.59G      4.071       5.15      4.032     0.1443    0.08425    0.01477         13        640:  34%|███▍      | 204/604        1/1      1.59G       4.07      5.147       4.03     0.1442     0.0843    0.01476         33        640:  34%|███▍      | 204/604        1/1      1.59G      4.067      5.141      4.028     0.1443    0.08447    0.01476         25        640:  34%|███▍      | 204/604        1/1      1.59G      4.067      5.141      4.028     0.1443    0.08447    0.01476         25        640:  34%|███▍      | 206/604        1/1      1.59G      4.068      5.139      4.026     0.1442    0.08446    0.01476         30        640:  34%|███▍      | 206/604        1/1      1.59G      4.069      5.148      4.024      0.144    0.08439    0.01474         14        640:  34%|███▍      | 206/604        1/1      1.59G      4.069      5.148      4.024      0.144    0.08439    0.01474         14        640:  34%|███▍      | 208/604        1/1      1.59G      4.065      5.143      4.022      0.144    0.08448    0.01474         23        640:  34%|███▍      | 208/604        1/1      1.59G      4.063       5.14      4.022     0.1444    0.08483    0.01477         23        640:  34%|███▍      | 208/604        1/1      1.59G      4.063       5.14      4.022     0.1444    0.08483    0.01477         23        640:  35%|███▍      | 210/604        1/1      1.59G      4.058      5.135       4.02     0.1444    0.08502    0.01478         18        640:  35%|███▍      | 210/604        1/1      1.59G      4.054      5.134      4.019     0.1443    0.08512    0.01477         22        640:  35%|███▍      | 210/604        1/1      1.59G      4.054      5.134      4.019     0.1443    0.08512    0.01477         22        640:  35%|███▌      | 212/604        1/1      1.59G      4.052      5.132      4.017     0.1443     0.0852    0.01477         21        640:  35%|███▌      | 212/604        1/1      1.59G      4.049      5.133      4.017     0.1441    0.08521    0.01475         13        640:  35%|███▌      | 212/604        1/1      1.59G      4.049      5.133      4.017     0.1441    0.08521    0.01475         13        640:  35%|███▌      | 214/604        1/1      1.59G      4.048      5.127      4.015      0.144    0.08517    0.01474         42        640:  35%|███▌      | 214/604        1/1      1.59G      4.044      5.127      4.014      0.144    0.08538    0.01474         14        640:  35%|███▌      | 214/604        1/1      1.59G      4.044      5.127      4.014      0.144    0.08538    0.01474         14        640:  36%|███▌      | 216/604        1/1      1.59G      4.042      5.123      4.013      0.144    0.08549    0.01475         27        640:  36%|███▌      | 216/604        1/1      1.59G      4.042       5.12      4.011     0.1438    0.08537    0.01473         36        640:  36%|███▌      | 216/604        1/1      1.59G      4.042       5.12      4.011     0.1438    0.08537    0.01473         36        640:  36%|███▌      | 218/604        1/1      1.59G      4.039      5.123       4.01     0.1437    0.08523    0.01471         10        640:  36%|███▌      | 218/604        1/1      1.59G      4.034      5.118      4.009     0.1437     0.0852    0.01471         32        640:  36%|███▌      | 218/604        1/1      1.59G      4.034      5.118      4.009     0.1437     0.0852    0.01471         32        640:  36%|███▋      | 220/604        1/1      1.59G      4.032      5.115      4.007     0.1437     0.0853    0.01471         16        640:  36%|███▋      | 220/604        1/1      1.59G      4.029      5.114      4.006     0.1436    0.08542     0.0147         19        640:  36%|███▋      | 220/604        1/1      1.59G      4.029      5.114      4.006     0.1436    0.08542     0.0147         19        640:  37%|███▋      | 222/604        1/1      1.59G      4.026      5.116      4.003     0.1435     0.0855    0.01469         10        640:  37%|███▋      | 222/604        1/1      1.59G      4.023       5.11          4     0.1435     0.0855    0.01469         25        640:  37%|███▋      | 222/604        1/1      1.59G      4.023       5.11          4     0.1435     0.0855    0.01469         25        640:  37%|███▋      | 224/604        1/1      1.59G      4.022      5.109          4     0.1435    0.08545    0.01469         32        640:  37%|███▋      | 224/604        1/1      1.59G      4.018      5.107      3.999     0.1433    0.08539    0.01467         25        640:  37%|███▋      | 224/604        1/1      1.59G      4.018      5.107      3.999     0.1433    0.08539    0.01467         25        640:  37%|███▋      | 226/604        1/1      1.59G      4.017      5.105      3.996     0.1431    0.08521    0.01465         21        640:  37%|███▋      | 226/604        1/1      1.59G      4.013      5.099      3.994      0.143     0.0853    0.01464         29        640:  37%|███▋      | 226/604        1/1      1.59G      4.013      5.099      3.994      0.143     0.0853    0.01464         29        640:  38%|███▊      | 228/604        1/1      1.59G      4.013      5.097      3.992     0.1431    0.08548    0.01466         27        640:  38%|███▊      | 228/604        1/1      1.59G      4.013      5.104      3.992     0.1432    0.08549    0.01466         13        640:  38%|███▊      | 228/604        1/1      1.59G      4.013      5.104      3.992     0.1432    0.08549    0.01466         13        640:  38%|███▊      | 230/604        1/1      1.59G      4.011        5.1       3.99     0.1432    0.08538    0.01466         38        640:  38%|███▊      | 230/604        1/1      1.59G      4.007      5.098      3.988      0.143    0.08533    0.01464         16        640:  38%|███▊      | 230/604        1/1      1.59G      4.007      5.098      3.988      0.143    0.08533    0.01464         16        640:  38%|███▊      | 232/604        1/1      1.59G      4.008      5.096      3.987      0.143     0.0853    0.01464         23        640:  38%|███▊      | 232/604        1/1      1.59G      4.005      5.093      3.984     0.1428    0.08522    0.01462         22        640:  38%|███▊      | 232/604        1/1      1.59G      4.005      5.093      3.984     0.1428    0.08522    0.01462         22        640:  39%|███▊      | 234/604        1/1      1.59G      4.002      5.089      3.981     0.1427    0.08517    0.01461         24        640:  39%|███▊      | 234/604        1/1      1.59G      3.997      5.088       3.98     0.1424    0.08503    0.01458          9        640:  39%|███▊      | 234/604        1/1      1.59G      3.997      5.088       3.98     0.1424    0.08503    0.01458          9        640:  39%|███▉      | 236/604        1/1      1.59G      3.993      5.084      3.978     0.1422    0.08505    0.01456         25        640:  39%|███▉      | 236/604        1/1      1.59G      3.989      5.079      3.977     0.1422    0.08511    0.01456         24        640:  39%|███▉      | 236/604        1/1      1.59G      3.989      5.079      3.977     0.1422    0.08511    0.01456         24        640:  39%|███▉      | 238/604        1/1      1.59G      3.984      5.074      3.975     0.1421    0.08505    0.01455         20        640:  39%|███▉      | 238/604        1/1      1.59G      3.982       5.07      3.974     0.1421    0.08497    0.01455         26        640:  39%|███▉      | 238/604        1/1      1.59G      3.982       5.07      3.974     0.1421    0.08497    0.01455         26        640:  40%|███▉      | 240/604        1/1      1.59G      3.978       5.07      3.974     0.1419    0.08489    0.01453         17        640:  40%|███▉      | 240/604        1/1      1.59G      3.975      5.065      3.972     0.1418    0.08479    0.01452         30        640:  40%|███▉      | 240/604        1/1      1.59G      3.975      5.065      3.972     0.1418    0.08479    0.01452         30        640:  40%|████      | 242/604        1/1      1.59G      3.976      5.064       3.97     0.1418    0.08501    0.01452         25        640:  40%|████      | 242/604        1/1      1.59G      3.974      5.058      3.967     0.1416    0.08496     0.0145         43        640:  40%|████      | 242/604        1/1      1.59G      3.974      5.058      3.967     0.1416    0.08496     0.0145         43        640:  40%|████      | 244/604        1/1      1.59G       3.97      5.055      3.965     0.1415    0.08501    0.01449         31        640:  40%|████      | 244/604        1/1      1.59G       3.97      5.055      3.964     0.1415    0.08512    0.01449         18        640:  40%|████      | 244/604        1/1      1.59G       3.97      5.055      3.964     0.1415    0.08512    0.01449         18        640:  41%|████      | 246/604        1/1      1.59G      3.967       5.05      3.962     0.1414    0.08512    0.01448         18        640:  41%|████      | 246/604        1/1      1.59G      3.963      5.048      3.961     0.1413    0.08513    0.01448         20        640:  41%|████      | 246/604        1/1      1.59G      3.963      5.048      3.961     0.1413    0.08513    0.01448         20        640:  41%|████      | 248/604        1/1      1.59G      3.962      5.046      3.959     0.1414    0.08527    0.01448         22        640:  41%|████      | 248/604        1/1      1.59G      3.958      5.041      3.956     0.1414     0.0853    0.01448         28        640:  41%|████      | 248/604        1/1      1.59G      3.958      5.041      3.956     0.1414     0.0853    0.01448         28        640:  41%|████▏     | 250/604        1/1      1.59G      3.955      5.036      3.955     0.1413    0.08524    0.01447         24        640:  41%|████▏     | 250/604        1/1      1.59G      3.953      5.034      3.955     0.1412    0.08521    0.01446         22        640:  41%|████▏     | 250/604        1/1      1.59G      3.953      5.034      3.955     0.1412    0.08521    0.01446         22        640:  42%|████▏     | 252/604        1/1      1.59G       3.95       5.03      3.954     0.1411    0.08509    0.01445         36        640:  42%|████▏     | 252/604        1/1      1.59G      3.947      5.025      3.951      0.141     0.0851    0.01444         32        640:  42%|████▏     | 252/604        1/1      1.59G      3.947      5.025      3.951      0.141     0.0851    0.01444         32        640:  42%|████▏     | 254/604        1/1      1.59G      3.945      5.026      3.948     0.1411    0.08556    0.01445         12        640:  42%|████▏     | 254/604        1/1      1.59G      3.942      5.024      3.948     0.1411    0.08558    0.01445         20        640:  42%|████▏     | 254/604        1/1      1.59G      3.942      5.024      3.948     0.1411    0.08558    0.01445         20        640:  42%|████▏     | 256/604        1/1      1.59G      3.941       5.02      3.946     0.1409    0.08549    0.01444         25        640:  42%|████▏     | 256/604        1/1      1.59G      3.938      5.018      3.944     0.1408     0.0855    0.01442         18        640:  42%|████▏     | 256/604        1/1      1.59G      3.938      5.018      3.944     0.1408     0.0855    0.01442         18        640:  43%|████▎     | 258/604        1/1      1.59G      3.937      5.016      3.944     0.1408    0.08553    0.01442         24        640:  43%|████▎     | 258/604        1/1      1.59G      3.934      5.013      3.943     0.1406    0.08551    0.01441         23        640:  43%|████▎     | 258/604        1/1      1.59G      3.934      5.013      3.943     0.1406    0.08551    0.01441         23        640:  43%|████▎     | 260/604        1/1      1.59G      3.933       5.01      3.941     0.1406    0.08557     0.0144         28        640:  43%|████▎     | 260/604        1/1      1.59G      3.932       5.01       3.94     0.1406    0.08565     0.0144         21        640:  43%|████▎     | 260/604        1/1      1.59G      3.932       5.01       3.94     0.1406    0.08565     0.0144         21        640:  43%|████▎     | 262/604        1/1      1.59G      3.932      5.007      3.939     0.1406    0.08578     0.0144         52        640:  43%|████▎     | 262/604        1/1      1.59G      3.928      5.005      3.938     0.1405    0.08568    0.01439         26        640:  43%|████▎     | 262/604        1/1      1.59G      3.928      5.005      3.938     0.1405    0.08568    0.01439         26        640:  44%|████▎     | 264/604        1/1      1.59G      3.926          5      3.936     0.1405    0.08583    0.01439         29        640:  44%|████▎     | 264/604        1/1      1.59G      3.923      4.997      3.934     0.1403     0.0858    0.01438         28        640:  44%|████▎     | 264/604        1/1      1.59G      3.923      4.997      3.934     0.1403     0.0858    0.01438         28        640:  44%|████▍     | 266/604        1/1      1.59G      3.921      4.994      3.933     0.1402    0.08569    0.01437         26        640:  44%|████▍     | 266/604        1/1      1.59G       3.92      4.994       3.93     0.1403     0.0858    0.01437         23        640:  44%|████▍     | 266/604        1/1      1.59G       3.92      4.994       3.93     0.1403     0.0858    0.01437         23        640:  44%|████▍     | 268/604        1/1      1.59G      3.918       4.99      3.929     0.1404    0.08589    0.01438         27        640:  44%|████▍     | 268/604        1/1      1.59G      3.915      4.987      3.927     0.1405    0.08593    0.01439         24        640:  44%|████▍     | 268/604        1/1      1.59G      3.915      4.987      3.927     0.1405    0.08593    0.01439         24        640:  45%|████▍     | 270/604        1/1      1.59G      3.913      4.985      3.926     0.1406    0.08597     0.0144         21        640:  45%|████▍     | 270/604        1/1      1.59G      3.912      4.981      3.925     0.1405    0.08586    0.01439         36        640:  45%|████▍     | 270/604        1/1      1.59G      3.912      4.981      3.925     0.1405    0.08586    0.01439         36        640:  45%|████▌     | 272/604        1/1      1.59G       3.91      4.977      3.922     0.1405      0.086     0.0144         32        640:  45%|████▌     | 272/604        1/1      1.59G      3.906      4.972      3.921     0.1403    0.08589    0.01437         33        640:  45%|████▌     | 272/604        1/1      1.59G      3.906      4.972      3.921     0.1403    0.08589    0.01437         33        640:  45%|████▌     | 274/604        1/1      1.59G      3.903      4.975      3.921     0.1403    0.08597    0.01437         10        640:  45%|████▌     | 274/604        1/1      1.59G        3.9      4.974       3.92     0.1404     0.0862    0.01438         18        640:  45%|████▌     | 274/604        1/1      1.59G        3.9      4.974       3.92     0.1404     0.0862    0.01438         18        640:  46%|████▌     | 276/604        1/1      1.59G      3.898       4.97      3.918     0.1404    0.08627    0.01438         34        640:  46%|████▌     | 276/604        1/1      1.59G      3.896      4.966      3.916     0.1402    0.08619    0.01436         20        640:  46%|████▌     | 276/604        1/1      1.59G      3.896      4.966      3.916     0.1402    0.08619    0.01436         20        640:  46%|████▌     | 278/604        1/1      1.59G      3.893      4.966      3.915     0.1402    0.08621    0.01436         17        640:  46%|████▌     | 278/604        1/1      1.59G      3.889      4.961      3.912       0.14    0.08615    0.01435         18        640:  46%|████▌     | 278/604        1/1      1.59G      3.889      4.961      3.912       0.14    0.08615    0.01435         18        640:  46%|████▋     | 280/604        1/1      1.59G      3.886      4.957       3.91       0.14    0.08617    0.01434         32        640:  46%|████▋     | 280/604        1/1      1.59G      3.887      4.958      3.908       0.14    0.08624    0.01434         20        640:  46%|████▋     | 280/604        1/1      1.59G      3.887      4.958      3.908       0.14    0.08624    0.01434         20        640:  47%|████▋     | 282/604        1/1      1.59G      3.883      4.955      3.905       0.14    0.08643    0.01434         21        640:  47%|████▋     | 282/604        1/1      1.59G      3.881      4.955      3.904     0.1399    0.08651    0.01434         18        640:  47%|████▋     | 282/604        1/1      1.59G      3.881      4.955      3.904     0.1399    0.08651    0.01434         18        640:  47%|████▋     | 284/604        1/1      1.59G       3.88      4.953      3.903     0.1399    0.08658    0.01434         40        640:  47%|████▋     | 284/604        1/1      1.59G      3.877      4.948      3.901     0.1398    0.08661    0.01433         36        640:  47%|████▋     | 284/604        1/1      1.59G      3.877      4.948      3.901     0.1398    0.08661    0.01433         36        640:  47%|████▋     | 286/604        1/1      1.59G      3.873      4.947      3.901     0.1397    0.08655    0.01432         14        640:  47%|████▋     | 286/604        1/1      1.59G       3.87      4.943      3.899     0.1397    0.08653    0.01431         30        640:  47%|████▋     | 286/604        1/1      1.59G       3.87      4.943      3.899     0.1397    0.08653    0.01431         30        640:  48%|████▊     | 288/604        1/1      1.59G      3.869      4.941      3.897     0.1398    0.08672    0.01433         19        640:  48%|████▊     | 288/604        1/1      1.59G      3.864      4.936      3.895     0.1397    0.08663    0.01431         28        640:  48%|████▊     | 288/604        1/1      1.59G      3.864      4.936      3.895     0.1397    0.08663    0.01431         28        640:  48%|████▊     | 290/604
+🔍 [Fourier Loss Debug - Batch 131]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([34, 18])
+   - fourier_targets non-zero: 34
+   - fg_mask.sum(): 337
+   - fourier_xy_loss: 0.142484
+   - fourier_coef_loss: 0.091650
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.014615
+   📊 Detection loss total: 102.639069
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.6333, cls=9.6255, dfl=2.5710
+
+🔍 [Fourier Loss Debug - Batch 141]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([25, 18])
+   - fourier_targets non-zero: 25
+   - fg_mask.sum(): 234
+   - fourier_xy_loss: 0.164454
+   - fourier_coef_loss: 0.083123
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.016778
+   📊 Detection loss total: 148.983398
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.6728, cls=15.2544, dfl=2.6957
+
+🔍 [Fourier Loss Debug - Batch 151]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([23, 18])
+   - fourier_targets non-zero: 23
+   - fg_mask.sum(): 230
+   - fourier_xy_loss: 0.155507
+   - fourier_coef_loss: 0.106271
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.015976
+   📊 Detection loss total: 95.009315
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.3942, cls=8.8354, dfl=2.6466
+
+🔍 [Fourier Loss Debug - Batch 161]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([14, 18])
+   - fourier_targets non-zero: 14
+   - fg_mask.sum(): 134
+   - fourier_xy_loss: 0.116783
+   - fourier_coef_loss: 0.071990
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.011966
+   📊 Detection loss total: 98.109436
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4751, cls=9.2257, dfl=2.5628
+
+🔍 [Fourier Loss Debug - Batch 171]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([20, 18])
+   - fourier_targets non-zero: 20
+   - fg_mask.sum(): 187
+   - fourier_xy_loss: 0.092406
+   - fourier_coef_loss: 0.054845
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.009460
+   📊 Detection loss total: 96.650719
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4338, cls=9.3507, dfl=2.2969
+
+🔍 [Fourier Loss Debug - Batch 181]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([37, 18])
+   - fourier_targets non-zero: 37
+   - fg_mask.sum(): 366
+   - fourier_xy_loss: 0.157206
+   - fourier_coef_loss: 0.092872
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.016092
+   📊 Detection loss total: 93.519272
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4778, cls=8.5815, dfl=2.6306
+
+🔍 [Fourier Loss Debug - Batch 191]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([9, 18])
+   - fourier_targets non-zero: 9
+   - fg_mask.sum(): 90
+   - fourier_xy_loss: 0.129278
+   - fourier_coef_loss: 0.125201
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.013429
+   📊 Detection loss total: 122.103355
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4790, cls=11.9404, dfl=2.8436
+
+🔍 [Fourier Loss Debug - Batch 201]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([17, 18])
+   - fourier_targets non-zero: 17
+   - fg_mask.sum(): 170
+   - fourier_xy_loss: 0.152519
+   - fourier_coef_loss: 0.149200
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.015849
+   📊 Detection loss total: 92.569809
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4623, cls=8.7305, dfl=2.3784
+
+🔍 [Fourier Loss Debug - Batch 211]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([18, 18])
+   - fourier_targets non-zero: 18
+   - fg_mask.sum(): 180
+   - fourier_xy_loss: 0.156293
+   - fourier_coef_loss: 0.124494
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.016127
+   📊 Detection loss total: 87.770279
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4031, cls=8.1267, dfl=2.4416
+
+🔍 [Fourier Loss Debug - Batch 221]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([16, 18])
+   - fourier_targets non-zero: 16
+   - fg_mask.sum(): 158
+   - fourier_xy_loss: 0.155044
+   - fourier_coef_loss: 0.108400
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.015938
+   📊 Detection loss total: 92.014893
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4774, cls=8.6999, dfl=2.3245
+
+🔍 [Fourier Loss Debug - Batch 231]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([38, 18])
+   - fourier_targets non-zero: 38
+   - fg_mask.sum(): 376
+   - fourier_xy_loss: 0.144998
+   - fourier_coef_loss: 0.060597
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.014742
+   📊 Detection loss total: 90.008217
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4875, cls=8.4156, dfl=2.3479
+
+🔍 [Fourier Loss Debug - Batch 241]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([17, 18])
+   - fourier_targets non-zero: 17
+   - fg_mask.sum(): 170
+   - fourier_xy_loss: 0.089929
+   - fourier_coef_loss: 0.065194
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.009254
+   📊 Detection loss total: 103.922966
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4297, cls=9.9702, dfl=2.5905
+
+🔍 [Fourier Loss Debug - Batch 251]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([24, 18])
+   - fourier_targets non-zero: 24
+   - fg_mask.sum(): 240
+   - fourier_xy_loss: 0.108834
+   - fourier_coef_loss: 0.070679
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.011166
+   📊 Detection loss total: 84.511986
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4416, cls=7.6963, dfl=2.4261
+
+🔍 [Fourier Loss Debug - Batch 261]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([28, 18])
+   - fourier_targets non-zero: 28
+   - fg_mask.sum(): 280
+   - fourier_xy_loss: 0.124635
+   - fourier_coef_loss: 0.099505
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.012861
+   📊 Detection loss total: 90.083969
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.5030, cls=8.4715, dfl=2.2859
+
+🔍 [Fourier Loss Debug - Batch 271]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([21, 18])
+   - fourier_targets non-zero: 21
+   - fg_mask.sum(): 210
+   - fourier_xy_loss: 0.176371
+   - fourier_coef_loss: 0.096785
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.018024
+   📊 Detection loss total: 94.604324
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4457, cls=8.8830, dfl=2.4969
+
+🔍 [Fourier Loss Debug - Batch 281]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([32, 18])
+   - fourier_targets non-zero: 32
+   - fg_mask.sum(): 320
+   - fourier_xy_loss: 0.126359
+   - fourier_coef_loss: 0.092250
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.013005
+   📊 Detection loss total: 83.656441
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4101, cls=7.8103, dfl=2.2367
+
+🔍 [Fourier Loss Debug - Batch 291]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([35, 18])
+   - fourier_targets non-zero: 35
+        1/1      1.59G      3.863      4.932      3.893     0.1397    0.08668    0.01431         35        640:  48%|████▊     | 290/604        1/1      1.59G      3.862       4.93      3.892     0.1395    0.08666     0.0143         38        640:  48%|████▊     | 290/604        1/1      1.59G      3.862       4.93      3.892     0.1395    0.08666     0.0143         38        640:  48%|████▊     | 292/604        1/1      1.59G       3.86      4.927      3.892     0.1395     0.0866     0.0143         34        640:  48%|████▊     | 292/604        1/1      1.59G      3.857      4.924       3.89     0.1395    0.08659    0.01429         19        640:  48%|████▊     | 292/604        1/1      1.59G      3.857      4.924       3.89     0.1395    0.08659    0.01429         19        640:  49%|████▊     | 294/604        1/1      1.59G      3.858       4.92      3.888     0.1394    0.08657    0.01429         45        640:  49%|████▊     | 294/604        1/1      1.59G      3.858      4.918      3.886     0.1394    0.08653    0.01428         27        640:  49%|████▊     | 294/604        1/1      1.59G      3.858      4.918      3.886     0.1394    0.08653    0.01428         27        640:  49%|████▉     | 296/604        1/1      1.59G      3.857      4.916      3.883     0.1392    0.08642    0.01427         39        640:  49%|████▉     | 296/604        1/1      1.59G      3.858      4.913      3.881     0.1391     0.0864    0.01426         51        640:  49%|████▉     | 296/604        1/1      1.59G      3.858      4.913      3.881     0.1391     0.0864    0.01426         51        640:  49%|████▉     | 298/604        1/1      1.59G      3.855      4.908      3.879      0.139    0.08636    0.01424         20        640:  49%|████▉     | 298/604        1/1      1.59G      3.854      4.905      3.876     0.1388    0.08639    0.01423         28        640:  49%|████▉     | 298/604        1/1      1.59G      3.854      4.905      3.876     0.1388    0.08639    0.01423         28        640:  50%|████▉     | 300/604        1/1      1.59G      3.851      4.902      3.874     0.1387    0.08646    0.01422         22        640:  50%|████▉     | 300/604        1/1      1.59G      3.851      4.899      3.873     0.1387    0.08647    0.01421         45        640:  50%|████▉     | 300/604        1/1      1.59G      3.851      4.899      3.873     0.1387    0.08647    0.01421         45        640:  50%|█████     | 302/604        1/1      1.59G      3.849      4.894       3.87     0.1385    0.08634     0.0142         35        640:  50%|█████     | 302/604        1/1      1.59G      3.848      4.897      3.869     0.1386    0.08634     0.0142         14        640:  50%|█████     | 302/604        1/1      1.59G      3.848      4.897      3.869     0.1386    0.08634     0.0142         14        640:  50%|█████     | 304/604        1/1      1.59G      3.847      4.895      3.867     0.1385    0.08643     0.0142         25        640:  50%|█████     | 304/604        1/1      1.59G      3.844      4.891      3.865     0.1384    0.08636    0.01419         23        640:  50%|█████     | 304/604        1/1      1.59G      3.844      4.891      3.865     0.1384    0.08636    0.01419         23        640:  51%|█████     | 306/604        1/1      1.59G      3.841      4.886      3.863     0.1383    0.08629    0.01418         30        640:  51%|█████     | 306/604        1/1      1.59G      3.839      4.885      3.862     0.1383    0.08633    0.01417         25        640:  51%|█████     | 306/604        1/1      1.59G      3.839      4.885      3.862     0.1383    0.08633    0.01417         25        640:  51%|█████     | 308/604        1/1      1.59G      3.837      4.883       3.86     0.1381    0.08623    0.01416         41        640:  51%|█████     | 308/604        1/1      1.59G      3.835      4.881      3.859     0.1381    0.08624    0.01416         19        640:  51%|█████     | 308/604        1/1      1.59G      3.835      4.881      3.859     0.1381    0.08624    0.01416         19        640:  51%|█████▏    | 310/604        1/1      1.59G      3.832      4.878      3.856     0.1379    0.08618    0.01414         24        640:  51%|█████▏    | 310/604        1/1      1.59G      3.831      4.877      3.855     0.1378     0.0861    0.01412         16        640:  51%|█████▏    | 310/604        1/1      1.59G      3.831      4.877      3.855     0.1378     0.0861    0.01412         16        640:  52%|█████▏    | 312/604        1/1      1.59G       3.83      4.875      3.853     0.1378    0.08615    0.01412         37        640:  52%|█████▏    | 312/604        1/1      1.59G      3.827      4.872      3.851     0.1377    0.08621    0.01412         25        640:  52%|█████▏    | 312/604        1/1      1.59G      3.827      4.872      3.851     0.1377    0.08621    0.01412         25        640:  52%|█████▏    | 314/604        1/1      1.59G      3.825      4.873      3.849     0.1377    0.08622    0.01412          8        640:  52%|█████▏    | 314/604        1/1      1.59G      3.821      4.872      3.848     0.1376    0.08615     0.0141         16        640:  52%|█████▏    | 314/604        1/1      1.59G      3.821      4.872      3.848     0.1376    0.08615     0.0141         16        640:  52%|█████▏    | 316/604        1/1      1.59G      3.819       4.87      3.847     0.1377    0.08621    0.01411         16        640:  52%|█████▏    | 316/604        1/1      1.59G      3.816      4.873      3.845     0.1375    0.08611    0.01409          9        640:  52%|█████▏    | 316/604        1/1      1.59G      3.816      4.873      3.845     0.1375    0.08611    0.01409          9        640:  53%|█████▎    | 318/604        1/1      1.59G      3.814       4.87      3.843     0.1374    0.08607    0.01408         23        640:  53%|█████▎    | 318/604        1/1      1.59G      3.813      4.869      3.841     0.1373    0.08609    0.01408         43        640:  53%|█████▎    | 318/604        1/1      1.59G      3.813      4.869      3.841     0.1373    0.08609    0.01408         43        640:  53%|█████▎    | 320/604        1/1      1.59G       3.81      4.865       3.84     0.1372    0.08604    0.01407         22        640:  53%|█████▎    | 320/604        1/1      1.59G      3.808      4.863      3.838     0.1371    0.08608    0.01406         24        640:  53%|█████▎    | 320/604        1/1      1.59G      3.808      4.863      3.838     0.1371    0.08608    0.01406         24        640:  53%|█████▎    | 322/604        1/1      1.59G      3.804       4.86      3.837      0.137    0.08601    0.01405         19        640:  53%|█████▎    | 322/604        1/1      1.59G      3.802      4.856      3.834     0.1369    0.08596    0.01403         17        640:  53%|█████▎    | 322/604        1/1      1.59G      3.802      4.856      3.834     0.1369    0.08596    0.01403         17        640:  54%|█████▎    | 324/604        1/1      1.59G        3.8      4.856      3.832     0.1368    0.08604    0.01403         15        640:  54%|█████▎    | 324/604        1/1      1.59G      3.796       4.85       3.83     0.1368     0.0861    0.01402         28        640:  54%|█████▎    | 324/604        1/1      1.59G      3.796       4.85       3.83     0.1368     0.0861    0.01402         28        640:  54%|█████▍    | 326/604        1/1      1.59G      3.795      4.849      3.828     0.1367    0.08602    0.01401         28        640:  54%|█████▍    | 326/604        1/1      1.59G      3.792      4.849      3.826     0.1366    0.08601      0.014         16        640:  54%|█████▍    | 326/604        1/1      1.59G      3.792      4.849      3.826     0.1366    0.08601      0.014         16        640:  54%|█████▍    | 328/604        1/1      1.59G      3.789      4.847      3.825     0.1366    0.08593      0.014         18        640:  54%|█████▍    | 328/604        1/1      1.59G      3.789      4.847      3.825     0.1364    0.08592    0.01398         21        640:  54%|█████▍    | 328/604        1/1      1.59G      3.789      4.847      3.825     0.1364    0.08592    0.01398         21        640:  55%|█████▍    | 330/604        1/1      1.59G      3.785      4.844      3.823     0.1363    0.08592    0.01397         13        640:  55%|█████▍    | 330/604        1/1      1.59G      3.781      4.842      3.822     0.1362    0.08583    0.01396         21        640:  55%|█████▍    | 330/604        1/1      1.59G      3.781      4.842      3.822     0.1362    0.08583    0.01396         21        640:  55%|█████▍    | 332/604        1/1      1.59G      3.778      4.841      3.821      0.136    0.08575    0.01394         12        640:  55%|█████▍    | 332/604        1/1      1.59G      3.776      4.838      3.819      0.136    0.08576    0.01394         38        640:  55%|█████▍    | 332/604        1/1      1.59G      3.776      4.838      3.819      0.136    0.08576    0.01394         38        640:  55%|█████▌    | 334/604        1/1      1.59G      3.774      4.836      3.817     0.1358    0.08576    0.01393         36        640:  55%|█████▌    | 334/604        1/1      1.59G      3.772      4.836      3.815     0.1358    0.08565    0.01392         13        640:  55%|█████▌    | 334/604        1/1      1.59G      3.772      4.836      3.815     0.1358    0.08565    0.01392         13        640:  56%|█████▌    | 336/604        1/1      1.59G       3.77      4.833      3.813     0.1357    0.08568    0.01391         17        640:  56%|█████▌    | 336/604        1/1      1.59G      3.768      4.832      3.812     0.1356    0.08569     0.0139         12        640:  56%|█████▌    | 336/604        1/1      1.59G      3.768      4.832      3.812     0.1356    0.08569     0.0139         12        640:  56%|█████▌    | 338/604        1/1      1.59G      3.765      4.828       3.81     0.1355    0.08574     0.0139         26        640:  56%|█████▌    | 338/604        1/1      1.59G      3.765      4.826      3.808     0.1354    0.08568    0.01388         42        640:  56%|█████▌    | 338/604        1/1      1.59G      3.765      4.826      3.808     0.1354    0.08568    0.01388         42        640:  56%|█████▋    | 340/604        1/1      1.59G      3.763      4.824      3.807     0.1352    0.08564    0.01387         19        640:  56%|█████▋    | 340/604        1/1      1.59G      3.762      4.828      3.806     0.1352    0.08557    0.01386         12        640:  56%|█████▋    | 340/604        1/1      1.59G      3.762      4.828      3.806     0.1352    0.08557    0.01386         12        640:  57%|█████▋    | 342/604        1/1      1.59G       3.76      4.827      3.805     0.1352    0.08556    0.01386         13        640:  57%|█████▋    | 342/604        1/1      1.59G      3.757      4.824      3.804      0.135    0.08546    0.01384         25        640:  57%|█████▋    | 342/604        1/1      1.59G      3.757      4.824      3.804      0.135    0.08546    0.01384         25        640:  57%|█████▋    | 344/604        1/1      1.59G      3.755      4.822      3.802     0.1349    0.08538    0.01383         22        640:  57%|█████▋    | 344/604        1/1      1.59G      3.754      4.823      3.801     0.1348    0.08548    0.01382         21        640:  57%|█████▋    | 344/604        1/1      1.59G      3.754      4.823      3.801     0.1348    0.08548    0.01382         21        640:  57%|█████▋    | 346/604        1/1      1.59G      3.753      4.819      3.799     0.1347    0.08552    0.01381         33        640:  57%|█████▋    | 346/604        1/1      1.59G      3.752      4.816      3.798     0.1345    0.08545     0.0138         28        640:  57%|█████▋    | 346/604        1/1      1.59G      3.752      4.816      3.798     0.1345    0.08545     0.0138         28        640:  58%|█████▊    | 348/604        1/1      1.59G      3.749      4.813      3.795     0.1344    0.08535    0.01378         27        640:  58%|█████▊    | 348/604        1/1      1.59G      3.749      4.809      3.793     0.1343    0.08527    0.01377         46        640:  58%|█████▊    | 348/604        1/1      1.59G      3.749      4.809      3.793     0.1343    0.08527    0.01377         46        640:  58%|█████▊    | 350/604        1/1      1.59G      3.746      4.809      3.791     0.1341    0.08518    0.01376         16        640:  58%|█████▊    | 350/604        1/1      1.59G      3.743      4.806       3.79     0.1341    0.08518    0.01375         16        640:  58%|█████▊    | 350/604        1/1      1.59G      3.743      4.806       3.79     0.1341    0.08518    0.01375         16        640:  58%|█████▊    | 352/604        1/1      1.59G      3.741      4.803      3.788      0.134    0.08515    0.01374         33        640:  58%|█████▊    | 352/604        1/1      1.59G      3.738        4.8      3.784     0.1339     0.0851    0.01373         23        640:  58%|█████▊    | 352/604        1/1      1.59G      3.738        4.8      3.784     0.1339     0.0851    0.01373         23        640:  59%|█████▊    | 354/604        1/1      1.59G      3.736      4.795      3.782     0.1337    0.08501    0.01371         28        640:  59%|█████▊    | 354/604        1/1      1.59G      3.733      4.794      3.781     0.1336    0.08492     0.0137         20        640:  59%|█████▊    | 354/604        1/1      1.59G      3.733      4.794      3.781     0.1336    0.08492     0.0137         20        640:  59%|█████▉    | 356/604        1/1      1.59G      3.731      4.793      3.779     0.1335    0.08492    0.01369         17        640:  59%|█████▉    | 356/604        1/1      1.59G      3.729       4.79      3.778     0.1335    0.08494    0.01369         20        640:  59%|█████▉    | 356/604        1/1      1.59G      3.729       4.79      3.778     0.1335    0.08494    0.01369         20        640:  59%|█████▉    | 358/604        1/1      1.59G      3.728      4.789      3.776     0.1334    0.08493    0.01368         28        640:  59%|█████▉    | 358/604        1/1      1.59G      3.727      4.787      3.775     0.1334     0.0849    0.01368         22        640:  59%|█████▉    | 358/604        1/1      1.59G      3.727      4.787      3.775     0.1334     0.0849    0.01368         22        640:  60%|█████▉    | 360/604        1/1      1.59G      3.726      4.788      3.774     0.1334    0.08495    0.01368         22        640:  60%|█████▉    | 360/604        1/1      1.59G      3.725      4.786      3.771     0.1332    0.08493    0.01366         27        640:  60%|█████▉    | 360/604        1/1      1.59G      3.725      4.786      3.771     0.1332    0.08493    0.01366         27        640:  60%|█████▉    | 362/604        1/1      1.59G      3.722      4.784       3.77     0.1331    0.08488    0.01365         21        640:  60%|█████▉    | 362/604        1/1      1.59G      3.721      4.782      3.769     0.1331    0.08499    0.01365         20        640:  60%|█████▉    | 362/604        1/1      1.59G      3.721      4.782      3.769     0.1331    0.08499    0.01365         20        640:  60%|██████    | 364/604        1/1      1.59G      3.718      4.778      3.767     0.1331    0.08505    0.01365         29        640:  60%|██████    | 364/604        1/1      1.59G      3.716      4.777      3.765     0.1332    0.08526    0.01366         16        640:  60%|██████    | 364/604        1/1      1.59G      3.716      4.777      3.765     0.1332    0.08526    0.01366         16        640:  61%|██████    | 366/604        1/1      1.59G      3.714      4.773      3.764     0.1333    0.08537    0.01367         30        640:  61%|██████    | 366/604        1/1      1.59G      3.714      4.772      3.763     0.1332     0.0854    0.01367         40        640:  61%|██████    | 366/604        1/1      1.59G      3.714      4.772      3.763     0.1332     0.0854    0.01367         40        640:  61%|██████    | 368/604        1/1      1.59G      3.711      4.769      3.761     0.1331    0.08539    0.01365         28        640:  61%|██████    | 368/604        1/1      1.59G       3.71      4.771       3.76     0.1331    0.08541    0.01365         10        640:  61%|██████    | 368/604        1/1      1.59G       3.71      4.771       3.76     0.1331    0.08541    0.01365         10        640:  61%|██████▏   | 370/604        1/1      1.59G      3.708      4.769      3.759     0.1331    0.08537    0.01365         28        640:  61%|██████▏   | 370/604        1/1      1.59G      3.707      4.767      3.759     0.1332    0.08539    0.01366         20        640:  61%|██████▏   | 370/604        1/1      1.59G      3.707      4.767      3.759     0.1332    0.08539    0.01366         20        640:  62%|██████▏   | 372/604        1/1      1.59G      3.706      4.765      3.756      0.133    0.08539    0.01364         31        640:  62%|██████▏   | 372/604        1/1      1.59G      3.702      4.764      3.754     0.1329    0.08552    0.01363         14        640:  62%|██████▏   | 372/604        1/1      1.59G      3.702      4.764      3.754     0.1329    0.08552    0.01363         14        640:  62%|██████▏   | 374/604        1/1      1.59G      3.699       4.76      3.752     0.1328    0.08543    0.01362         27        640:  62%|██████▏   | 374/604        1/1      1.59G      3.698      4.759      3.751     0.1327     0.0854    0.01362         15        640:  62%|██████▏   | 374/604        1/1      1.59G      3.698      4.759      3.751     0.1327     0.0854    0.01362         15        640:  62%|██████▏   | 376/604        1/1      1.59G      3.696       4.76      3.751     0.1327    0.08546    0.01361         17        640:  62%|██████▏   | 376/604        1/1      1.59G      3.695       4.76       3.75     0.1325    0.08544     0.0136         24        640:  62%|██████▏   | 376/604        1/1      1.59G      3.695       4.76       3.75     0.1325    0.08544     0.0136         24        640:  63%|██████▎   | 378/604        1/1      1.59G      3.693      4.759      3.749     0.1324    0.08542    0.01358         39        640:  63%|██████▎   | 378/604        1/1      1.59G      3.691      4.759      3.749     0.1325    0.08539    0.01359         15        640:  63%|██████▎   | 378/604        1/1      1.59G      3.691      4.759      3.749     0.1325    0.08539    0.01359         15        640:  63%|██████▎   | 380/604        1/1      1.59G      3.691      4.757      3.747     0.1324    0.08532    0.01358         31        640:  63%|██████▎   | 380/604        1/1      1.59G      3.689      4.755      3.746     0.1323    0.08536    0.01358         28        640:  63%|██████▎   | 380/604        1/1      1.59G      3.689      4.755      3.746     0.1323    0.08536    0.01358         28        640:  63%|██████▎   | 382/604        1/1      1.59G      3.686      4.753      3.744     0.1322    0.08535    0.01357         13        640:  63%|██████▎   | 382/604        1/1      1.59G      3.684      4.753      3.743     0.1322    0.08544    0.01356         17        640:  63%|██████▎   | 382/604        1/1      1.59G      3.684      4.753      3.743     0.1322    0.08544    0.01356         17        640:  64%|██████▎   | 384/604        1/1      1.59G      3.682      4.749      3.741      0.132    0.08537    0.01354         27        640:  64%|██████▎   | 384/604        1/1      1.59G       3.68      4.747      3.739      0.132    0.08524    0.01354         16        640:  64%|██████▎   | 384/604        1/1      1.59G       3.68      4.747      3.739      0.132    0.08524    0.01354         16        640:  64%|██████▍   | 386/604        1/1      1.59G      3.678      4.745      3.738     0.1319    0.08516    0.01353         20        640:  64%|██████▍   | 386/604        1/1      1.59G      3.677      4.744      3.737     0.1317    0.08506    0.01351         28        640:  64%|██████▍   | 386/604        1/1      1.59G      3.677      4.744      3.737     0.1317    0.08506    0.01351         28        640:  64%|██████▍   | 388/604        1/1      1.59G      3.675      4.741      3.735     0.1316    0.08514     0.0135         25        640:  64%|██████▍   | 388/604        1/1      1.59G      3.674      4.738      3.733     0.1314    0.08503    0.01348         36        640:  64%|██████▍   | 388/604        1/1      1.59G      3.674      4.738      3.733     0.1314    0.08503    0.01348         36        640:  65%|██████▍   | 390/604        1/1      1.59G      3.673      4.736      3.731     0.1313    0.08502    0.01347         30        640:  65%|██████▍   | 390/604        1/1      1.59G      3.672      4.734       3.73     0.1312    0.08498    0.01346         30        640:  65%|██████▍   | 390/604        1/1      1.59G      3.672      4.734       3.73     0.1312    0.08498    0.01346         30        640:  65%|██████▍   | 392/604        1/1      1.59G      3.671      4.733       3.73     0.1311    0.08493    0.01345         27        640:  65%|██████▍   | 392/604        1/1      1.59G      3.669      4.733      3.728      0.131    0.08494    0.01344         15        640:  65%|██████▍   | 392/604        1/1      1.59G      3.669      4.733      3.728      0.131    0.08494    0.01344         15        640:  65%|██████▌   | 394/604        1/1      1.59G      3.667      4.731      3.727     0.1308    0.08486    0.01342         19        640:  65%|██████▌   | 394/604        1/1      1.59G      3.666      4.728      3.724     0.1308    0.08487    0.01342         22        640:  65%|██████▌   | 394/604        1/1      1.59G      3.666      4.728      3.724     0.1308    0.08487    0.01342         22        640:  66%|██████▌   | 396/604        1/1      1.59G      3.664      4.725      3.723     0.1306    0.08481     0.0134         34        640:  66%|██████▌   | 396/604        1/1      1.59G      3.662      4.724       3.72     0.1305    0.08475    0.01339         23        640:  66%|██████▌   | 396/604        1/1      1.59G      3.662      4.724       3.72     0.1305    0.08475    0.01339         23        640:  66%|██████▌   | 398/604        1/1      1.59G       3.66      4.722      3.719     0.1304    0.08474    0.01338         23        640:  66%|██████▌   | 398/604        1/1      1.59G      3.659      4.719      3.718     0.1303    0.08474    0.01337         28        640:  66%|██████▌   | 398/604        1/1      1.59G      3.659      4.719      3.718     0.1303    0.08474    0.01337         28        640:  66%|██████▌   | 400/604        1/1      1.59G      3.657      4.716      3.716     0.1303    0.08474    0.01337         31        640:  66%|██████▌   | 400/604        1/1      1.59G      3.654      4.713      3.714     0.1301    0.08466    0.01335         24        640:  66%|██████▌   | 400/604        1/1      1.59G      3.654      4.713      3.714     0.1301    0.08466    0.01335         24        640:  67%|██████▋   | 402/604        1/1      1.59G      3.653       4.71      3.713     0.1301    0.08466    0.01335         35        640:  67%|██████▋   | 402/604        1/1      1.59G      3.652      4.708      3.711     0.1299    0.08461    0.01333         58        640:  67%|██████▋   | 402/604        1/1      1.59G      3.652      4.708      3.711     0.1299    0.08461    0.01333         58        640:  67%|██████▋   | 404/604        1/1      1.59G       3.65      4.704      3.709     0.1298    0.08456    0.01332         31        640:  67%|██████▋   | 404/604        1/1      1.59G       3.65      4.702      3.707     0.1297    0.08454    0.01331         28        640:  67%|██████▋   | 404/604        1/1      1.59G       3.65      4.702      3.707     0.1297    0.08454    0.01331         28        640:  67%|██████▋   | 406/604        1/1      1.59G      3.648      4.701      3.707     0.1297    0.08453    0.01331         33        640:  67%|██████▋   | 406/604        1/1      1.59G      3.646      4.698      3.705     0.1296    0.08455     0.0133         21        640:  67%|██████▋   | 406/604        1/1      1.59G      3.646      4.698      3.705     0.1296    0.08455     0.0133         21        640:  68%|██████▊   | 408/604        1/1      1.59G      3.644      4.697      3.703     0.1296    0.08453     0.0133         17        640:  68%|██████▊   | 408/604        1/1      1.59G      3.642      4.696      3.703     0.1296    0.08443    0.01329         19        640:  68%|██████▊   | 408/604        1/1      1.59G      3.642      4.696      3.703     0.1296    0.08443    0.01329         19        640:  68%|██████▊   | 410/604        1/1      1.59G      3.639      4.695      3.701     0.1294     0.0844    0.01328         18        640:  68%|██████▊   | 410/604        1/1      1.59G      3.639      4.696      3.701     0.1294    0.08439    0.01327         17        640:  68%|██████▊   | 410/604        1/1      1.59G      3.639      4.696      3.701     0.1294    0.08439    0.01327         17        640:  68%|██████▊   | 412/604        1/1      1.59G      3.637      4.693      3.698     0.1293    0.08439    0.01327         34        640:  68%|██████▊   | 412/604        1/1      1.59G      3.636      4.691      3.697     0.1292    0.08439    0.01325         20        640:  68%|██████▊   | 412/604        1/1      1.59G      3.636      4.691      3.697     0.1292    0.08439    0.01325         20        640:  69%|██████▊   | 414/604        1/1      1.59G      3.633      4.689      3.696     0.1291    0.08441    0.01325         20        640:  69%|██████▊   | 414/604        1/1      1.59G      3.631      4.685      3.693      0.129    0.08428    0.01323         24        640:  69%|██████▊   | 414/604        1/1      1.59G      3.631      4.685      3.693      0.129    0.08428    0.01323         24        640:  69%|██████▉   | 416/604        1/1      1.59G      3.628      4.682      3.691     0.1289    0.08427    0.01322         34        640:  69%|██████▉   | 416/604        1/1      1.59G      3.627      4.681      3.691     0.1287    0.08429    0.01321         18        640:  69%|██████▉   | 416/604        1/1      1.59G      3.627      4.681      3.691     0.1287    0.08429    0.01321         18        640:  69%|██████▉   | 418/604        1/1      1.59G      3.624      4.678      3.689     0.1286    0.08429     0.0132         20        640:  69%|██████▉   | 418/604        1/1      1.59G      3.623      4.676      3.686     0.1285    0.08425    0.01319         28        640:  69%|██████▉   | 418/604        1/1      1.59G      3.623      4.676      3.686     0.1285    0.08425    0.01319         28        640:  70%|██████▉   | 420/604        1/1      1.59G      3.621      4.674      3.685     0.1285    0.08425    0.01319         22        640:  70%|██████▉   | 420/604        1/1      1.59G      3.618      4.672      3.684     0.1284     0.0842    0.01318         23        640:  70%|██████▉   | 420/604        1/1      1.59G      3.618      4.672      3.684     0.1284     0.0842    0.01318         23        640:  70%|██████▉   | 422/604        1/1      1.59G      3.618      4.677      3.684     0.1284    0.08414    0.01317          8        640:  70%|██████▉   | 422/604        1/1      1.59G      3.616      4.675      3.682     0.1282    0.08406    0.01316         31        640:  70%|██████▉   | 422/604        1/1      1.59G      3.616      4.675      3.682     0.1282    0.08406    0.01316         31        640:  70%|███████   | 424/604        1/1      1.59G      3.616      4.673      3.681     0.1282      0.084    0.01315         32        640:  70%|███████   | 424/604        1/1      1.59G      3.612      4.673       3.68      0.128    0.08394    0.01314         11        640:  70%|███████   | 424/604        1/1      1.59G      3.612      4.673       3.68      0.128    0.08394    0.01314         11        640:  71%|███████   | 426/604        1/1      1.59G      3.611      4.673      3.678     0.1279    0.08388    0.01312         17        640:  71%|███████   | 426/604        1/1      1.59G      3.609      4.671      3.676     0.1278    0.08383    0.01311         39        640:  71%|███████   | 426/604        1/1      1.59G      3.609      4.671      3.676     0.1278    0.08383    0.01311         39        640:  71%|███████   | 428/604        1/1      1.59G      3.608       4.67      3.674     0.1277    0.08378     0.0131         29        640:  71%|███████   | 428/604        1/1      1.59G      3.606      4.667      3.673     0.1276    0.08375    0.01309         21        640:  71%|███████   | 428/604        1/1      1.59G      3.606      4.667      3.673     0.1276    0.08375    0.01309         21        640:  71%|███████   | 430/604        1/1      1.59G      3.605      4.669      3.673     0.1276     0.0838    0.01309         14        640:  71%|███████   | 430/604        1/1      1.59G      3.604      4.671      3.673     0.1275    0.08379    0.01308         15        640:  71%|███████   | 430/604        1/1      1.59G      3.604      4.671      3.673     0.1275    0.08379    0.01308         15        640:  72%|███████▏  | 432/604        1/1      1.59G      3.603      4.669      3.672     0.1274    0.08383    0.01308         35        640:  72%|███████▏  | 432/604        1/1      1.59G      3.603      4.667      3.671     0.1274    0.08384    0.01307         26        640:  72%|███████▏  | 432/604        1/1      1.59G      3.603      4.667      3.671     0.1274    0.08384    0.01307         26        640:  72%|███████▏  | 434/604        1/1      1.59G      3.601      4.665      3.669     0.1274    0.08383    0.01307         29        640:  72%|███████▏  | 434/604        1/1      1.59G      3.598      4.663      3.667     0.1272    0.08379    0.01306         33        640:  72%|███████▏  | 434/604        1/1      1.59G      3.598      4.663      3.667     0.1272    0.08379    0.01306         33        640:  72%|███████▏  | 436/604        1/1      1.59G      3.597       4.66      3.665     0.1271    0.08374    0.01305         39        640:  72%|███████▏  | 436/604        1/1      1.59G      3.596       4.66      3.663      0.127    0.08375    0.01304         21        640:  72%|███████▏  | 436/604        1/1      1.59G      3.596       4.66      3.663      0.127    0.08375    0.01304         21        640:  73%|███████▎  | 438/604        1/1      1.59G      3.595      4.658      3.663     0.1269    0.08372    0.01303         43        640:  73%|███████▎  | 438/604        1/1      1.59G      3.592      4.655      3.661     0.1268    0.08365    0.01301         30        640:  73%|███████▎  | 438/604        1/1      1.59G      3.592      4.655      3.661     0.1268    0.08365    0.01301         30        640:  73%|███████▎  | 440/604        1/1      1.59G       3.59      4.653       3.66     0.1266    0.08356      0.013         20        640:  73%|███████▎  | 440/604        1/1      1.59G      3.589      4.651      3.659     0.1266    0.08351    0.01299         36        640:  73%|███████▎  | 440/604        1/1      1.59G      3.589      4.651      3.659     0.1266    0.08351    0.01299         36        640:  73%|███████▎  | 442/604        1/1      1.59G      3.587      4.647      3.656     0.1264    0.08347    0.01298         35        640:  73%|███████▎  | 442/604        1/1      1.59G      3.584      4.649      3.653     0.1263    0.08344    0.01296         12        640:  73%|███████▎  | 442/604        1/1      1.59G      3.584      4.649      3.653     0.1263    0.08344    0.01296         12        640:  74%|███████▎  | 444/604        1/1      1.59G      3.583      4.648      3.652     0.1262    0.08341    0.01296         20        640:  74%|███████▎  | 444/604        1/1      1.59G      3.582      4.646       3.65     0.1261    0.08335    0.01294         20        640:  74%|███████▎  | 444/604        1/1      1.59G      3.582      4.646       3.65     0.1261    0.08335    0.01294         20        640:  74%|███████▍  | 446/604        1/1      1.59G       3.58      4.646       3.65      0.126     0.0833    0.01294         20        640:  74%|███████▍  | 446/604        1/1      1.59G      3.578      4.644      3.649     0.1259    0.08322    0.01292         20        640:  74%|███████▍  | 446/604        1/1      1.59G      3.578      4.644      3.649     0.1259    0.08322    0.01292         20        640:  74%|███████▍  | 448/604        1/1      1.59G      3.576      4.643      3.648     0.1258    0.08323    0.01292         19        640:  74%|███████▍  | 448/604        1/1      1.59G      3.574      4.642      3.646     0.1258    0.08321    0.01291         13        640:  74%|███████▍  | 448/604        1/1      1.59G      3.574      4.642      3.646     0.1258    0.08321    0.01291         13        640:  75%|███████▍  | 450/604   - fg_mask.sum(): 343
+   - fourier_xy_loss: 0.144189
+   - fourier_coef_loss: 0.101062
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.014823
+   📊 Detection loss total: 80.139069
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.4697, cls=7.3687, dfl=2.1790
+
+🔍 [Fourier Loss Debug - Batch 301]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([22, 18])
+   - fourier_targets non-zero: 22
+   - fg_mask.sum(): 220
+   - fourier_xy_loss: 0.100675
+   - fourier_coef_loss: 0.106998
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.010495
+   📊 Detection loss total: 85.192238
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3847, cls=8.0173, dfl=2.2470
+
+🔍 [Fourier Loss Debug - Batch 311]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([24, 18])
+   - fourier_targets non-zero: 24
+   - fg_mask.sum(): 240
+   - fourier_xy_loss: 0.077312
+   - fourier_coef_loss: 0.068612
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.008006
+   📊 Detection loss total: 81.748947
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3903, cls=7.7689, dfl=2.0594
+
+🔍 [Fourier Loss Debug - Batch 321]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([22, 18])
+   - fourier_targets non-zero: 22
+   - fg_mask.sum(): 215
+   - fourier_xy_loss: 0.096312
+   - fourier_coef_loss: 0.068943
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.009907
+   📊 Detection loss total: 79.282883
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3834, cls=7.3512, dfl=2.1758
+
+🔍 [Fourier Loss Debug - Batch 331]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([13, 18])
+   - fourier_targets non-zero: 13
+   - fg_mask.sum(): 130
+   - fourier_xy_loss: 0.103439
+   - fourier_coef_loss: 0.085220
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.010685
+   📊 Detection loss total: 82.959526
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3447, cls=7.9102, dfl=2.1150
+
+🔍 [Fourier Loss Debug - Batch 341]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([19, 18])
+   - fourier_targets non-zero: 19
+   - fg_mask.sum(): 190
+   - fourier_xy_loss: 0.098537
+   - fourier_coef_loss: 0.071750
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.010141
+   📊 Detection loss total: 90.034019
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3959, cls=8.5229, dfl=2.3354
+
+🔍 [Fourier Loss Debug - Batch 351]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([16, 18])
+   - fourier_targets non-zero: 16
+   - fg_mask.sum(): 160
+   - fourier_xy_loss: 0.093107
+   - fourier_coef_loss: 0.052523
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.009521
+   📊 Detection loss total: 98.610260
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4007, cls=9.8420, dfl=2.0836
+
+🔍 [Fourier Loss Debug - Batch 361]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([22, 18])
+   - fourier_targets non-zero: 22
+   - fg_mask.sum(): 220
+   - fourier_xy_loss: 0.139787
+   - fourier_coef_loss: 0.103189
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.014391
+   📊 Detection loss total: 104.794205
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4345, cls=10.4503, dfl=2.2145
+
+🔍 [Fourier Loss Debug - Batch 371]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([28, 18])
+   - fourier_targets non-zero: 28
+   - fg_mask.sum(): 280
+   - fourier_xy_loss: 0.134049
+   - fourier_coef_loss: 0.068670
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.013680
+   📊 Detection loss total: 80.951698
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.3798, cls=7.6282, dfl=2.1110
+
+🔍 [Fourier Loss Debug - Batch 381]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([31, 18])
+   - fourier_targets non-zero: 31
+   - fg_mask.sum(): 306
+   - fourier_xy_loss: 0.089257
+   - fourier_coef_loss: 0.060524
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.009168
+   📊 Detection loss total: 84.599754
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4606, cls=8.0078, dfl=2.1066
+
+🔍 [Fourier Loss Debug - Batch 391]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([30, 18])
+   - fourier_targets non-zero: 30
+   - fg_mask.sum(): 300
+   - fourier_xy_loss: 0.074069
+   - fourier_coef_loss: 0.081677
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.007734
+   📊 Detection loss total: 82.399536
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4561, cls=7.9022, dfl=1.9417
+
+🔍 [Fourier Loss Debug - Batch 401]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([31, 18])
+   - fourier_targets non-zero: 31
+   - fg_mask.sum(): 308
+   - fourier_xy_loss: 0.115882
+   - fourier_coef_loss: 0.083588
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.011923
+   📊 Detection loss total: 80.341248
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3923, cls=7.6536, dfl=1.9967
+
+🔍 [Fourier Loss Debug - Batch 411]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([18, 18])
+   - fourier_targets non-zero: 18
+   - fg_mask.sum(): 180
+   - fourier_xy_loss: 0.068436
+   - fourier_coef_loss: 0.070940
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.007127
+   📊 Detection loss total: 82.634087
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3461, cls=7.8926, dfl=2.0906
+
+🔍 [Fourier Loss Debug - Batch 421]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([22, 18])
+   - fourier_targets non-zero: 22
+   - fg_mask.sum(): 220
+   - fourier_xy_loss: 0.140070
+   - fourier_coef_loss: 0.085873
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.014350
+   📊 Detection loss total: 84.430412
+   📈 Fourier / Detection ratio: 0.02%
+   - Detection loss: box=0.3722, cls=8.0696, dfl=2.1121
+
+🔍 [Fourier Loss Debug - Batch 431]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([14, 18])
+   - fourier_targets non-zero: 14
+   - fg_mask.sum(): 140
+   - fourier_xy_loss: 0.120222
+   - fourier_coef_loss: 0.101921
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.012430
+   📊 Detection loss total: 108.341286
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3970, cls=10.7476, dfl=2.3980
+
+🔍 [Fourier Loss Debug - Batch 441]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([20, 18])
+   - fourier_targets non-zero: 20
+   - fg_mask.sum(): 200
+   - fourier_xy_loss: 0.059377
+   - fourier_coef_loss: 0.045495
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006120
+   📊 Detection loss total: 80.813782
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3556, cls=7.5526, dfl=2.1936
+
+🔍 [Fourier Loss Debug - Batch 451]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([16, 18])
+   - fourier_targets non-zero: 16
+   - fg_mask.sum(): 159
+   - fourier_xy_loss: 0.163329
+   - fourier_coef_loss: 0.080824
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.016656
+        1/1      1.59G      3.574      4.646      3.646     0.1259     0.0832    0.01292         16        640:  75%|███████▍  | 450/604        1/1      1.59G      3.572      4.644      3.643     0.1258    0.08313    0.01291         28        640:  75%|███████▍  | 450/604        1/1      1.59G      3.572      4.644      3.643     0.1258    0.08313    0.01291         28        640:  75%|███████▍  | 452/604        1/1      1.59G       3.57      4.641      3.642     0.1256    0.08307     0.0129         25        640:  75%|███████▍  | 452/604        1/1      1.59G      3.567      4.639       3.64     0.1255    0.08313    0.01288         12        640:  75%|███████▍  | 452/604        1/1      1.59G      3.567      4.639       3.64     0.1255    0.08313    0.01288         12        640:  75%|███████▌  | 454/604        1/1      1.59G      3.566      4.637      3.639     0.1255    0.08312    0.01288         25        640:  75%|███████▌  | 454/604        1/1      1.59G      3.563      4.634      3.637     0.1254    0.08312    0.01287         21        640:  75%|███████▌  | 454/604        1/1      1.59G      3.563      4.634      3.637     0.1254    0.08312    0.01287         21        640:  75%|███████▌  | 456/604        1/1      1.59G      3.561      4.632      3.636     0.1252    0.08307    0.01285         18        640:  75%|███████▌  | 456/604        1/1      1.59G      3.558      4.628      3.633     0.1251    0.08301    0.01284         26        640:  75%|███████▌  | 456/604        1/1      1.59G      3.558      4.628      3.633     0.1251    0.08301    0.01284         26        640:  76%|███████▌  | 458/604        1/1      1.59G      3.557      4.627      3.632     0.1251    0.08305    0.01284         27        640:  76%|███████▌  | 458/604        1/1      1.59G      3.555      4.625      3.631     0.1249    0.08301    0.01283         27        640:  76%|███████▌  | 458/604        1/1      1.59G      3.555      4.625      3.631     0.1249    0.08301    0.01283         27        640:  76%|███████▌  | 460/604        1/1      1.59G      3.553      4.623      3.629     0.1247    0.08295    0.01281         20        640:  76%|███████▌  | 460/604        1/1      1.59G      3.551      4.621      3.629     0.1247    0.08293     0.0128         19        640:  76%|███████▌  | 460/604        1/1      1.59G      3.551      4.621      3.629     0.1247    0.08293     0.0128         19        640:  76%|███████▋  | 462/604        1/1      1.59G      3.549      4.618      3.627     0.1246    0.08284    0.01279         43        640:  76%|███████▋  | 462/604        1/1      1.59G      3.546      4.616      3.625     0.1244    0.08277    0.01277         29        640:  76%|███████▋  | 462/604        1/1      1.59G      3.546      4.616      3.625     0.1244    0.08277    0.01277         29        640:  77%|███████▋  | 464/604        1/1      1.59G      3.545      4.615      3.623     0.1243    0.08275    0.01276         24        640:  77%|███████▋  | 464/604        1/1      1.59G      3.544      4.612      3.622     0.1241    0.08265    0.01275         23        640:  77%|███████▋  | 464/604        1/1      1.59G      3.544      4.612      3.622     0.1241    0.08265    0.01275         23        640:  77%|███████▋  | 466/604        1/1      1.59G      3.542      4.609       3.62      0.124    0.08257    0.01273         33        640:  77%|███████▋  | 466/604        1/1      1.59G       3.54      4.606      3.618     0.1239    0.08257    0.01272         30        640:  77%|███████▋  | 466/604        1/1      1.59G       3.54      4.606      3.618     0.1239    0.08257    0.01272         30        640:  77%|███████▋  | 468/604        1/1      1.59G      3.538      4.605      3.617     0.1238     0.0825    0.01271         13        640:  77%|███████▋  | 468/604        1/1      1.59G      3.536      4.604      3.616     0.1237    0.08247     0.0127         29        640:  77%|███████▋  | 468/604        1/1      1.59G      3.536      4.604      3.616     0.1237    0.08247     0.0127         29        640:  78%|███████▊  | 470/604        1/1      1.59G      3.535      4.602      3.615     0.1236    0.08239    0.01269         33        640:  78%|███████▊  | 470/604        1/1      1.59G      3.534        4.6      3.613     0.1234    0.08232    0.01267         32        640:  78%|███████▊  | 470/604        1/1      1.59G      3.534        4.6      3.613     0.1234    0.08232    0.01267         32        640:  78%|███████▊  | 472/604        1/1      1.59G      3.532      4.597      3.612     0.1233    0.08225    0.01266         41        640:  78%|███████▊  | 472/604        1/1      1.59G      3.531      4.598       3.61     0.1232    0.08217    0.01265         14        640:  78%|███████▊  | 472/604        1/1      1.59G      3.531      4.598       3.61     0.1232    0.08217    0.01265         14        640:  78%|███████▊  | 474/604        1/1      1.59G      3.529      4.596      3.608     0.1231    0.08211    0.01264         14        640:  78%|███████▊  | 474/604        1/1      1.59G      3.527      4.594      3.607      0.123    0.08203    0.01263         23        640:  78%|███████▊  | 474/604        1/1      1.59G      3.527      4.594      3.607      0.123    0.08203    0.01263         23        640:  79%|███████▉  | 476/604        1/1      1.59G      3.526      4.593      3.606     0.1229    0.08196    0.01262         30        640:  79%|███████▉  | 476/604        1/1      1.59G      3.525      4.591      3.605     0.1228    0.08195    0.01261         24        640:  79%|███████▉  | 476/604        1/1      1.59G      3.525      4.591      3.605     0.1228    0.08195    0.01261         24        640:  79%|███████▉  | 478/604        1/1      1.59G      3.524      4.589      3.603     0.1227    0.08196     0.0126         19        640:  79%|███████▉  | 478/604        1/1      1.59G      3.522      4.588      3.603     0.1226     0.0819    0.01259         27        640:  79%|███████▉  | 478/604        1/1      1.59G      3.522      4.588      3.603     0.1226     0.0819    0.01259         27        640:  79%|███████▉  | 480/604        1/1      1.59G      3.521      4.587      3.602     0.1225    0.08184    0.01258         13        640:  79%|███████▉  | 480/604        1/1      1.59G       3.52      4.584        3.6     0.1224    0.08181    0.01257         22        640:  79%|███████▉  | 480/604        1/1      1.59G       3.52      4.584        3.6     0.1224    0.08181    0.01257         22        640:  80%|███████▉  | 482/604        1/1      1.59G      3.518      4.581      3.598     0.1223    0.08182    0.01255         23        640:  80%|███████▉  | 482/604        1/1      1.59G      3.515      4.579      3.597     0.1222    0.08185    0.01254         20        640:  80%|███████▉  | 482/604        1/1      1.59G      3.515      4.579      3.597     0.1222    0.08185    0.01254         20        640:  80%|████████  | 484/604        1/1      1.59G      3.515      4.578      3.595      0.122    0.08177    0.01253         14        640:  80%|████████  | 484/604        1/1      1.59G      3.513      4.576      3.593     0.1219    0.08172    0.01252         19        640:  80%|████████  | 484/604        1/1      1.59G      3.513      4.576      3.593     0.1219    0.08172    0.01252         19        640:  80%|████████  | 486/604        1/1      1.59G      3.511      4.575      3.592     0.1218    0.08172     0.0125         13        640:  80%|████████  | 486/604        1/1      1.59G      3.511      4.574      3.592     0.1217    0.08167     0.0125         23        640:  80%|████████  | 486/604        1/1      1.59G      3.511      4.574      3.592     0.1217    0.08167     0.0125         23        640:  81%|████████  | 488/604        1/1      1.59G       3.51      4.572       3.59     0.1216     0.0817    0.01249         19        640:  81%|████████  | 488/604        1/1      1.59G      3.509      4.569      3.589     0.1216    0.08169    0.01248         32        640:  81%|████████  | 488/604        1/1      1.59G      3.509      4.569      3.589     0.1216    0.08169    0.01248         32        640:  81%|████████  | 490/604        1/1      1.59G      3.507      4.569      3.589     0.1214    0.08163    0.01247         16        640:  81%|████████  | 490/604        1/1      1.59G      3.505      4.566      3.587     0.1212    0.08157    0.01245         26        640:  81%|████████  | 490/604        1/1      1.59G      3.505      4.566      3.587     0.1212    0.08157    0.01245         26        640:  81%|████████▏ | 492/604        1/1      1.59G      3.504      4.565      3.586     0.1211    0.08153    0.01244         37        640:  81%|████████▏ | 492/604        1/1      1.59G      3.502      4.562      3.584      0.121    0.08149    0.01243         15        640:  81%|████████▏ | 492/604        1/1      1.59G      3.502      4.562      3.584      0.121    0.08149    0.01243         15        640:  82%|████████▏ | 494/604        1/1      1.59G        3.5      4.561      3.582     0.1209    0.08141    0.01242         15        640:  82%|████████▏ | 494/604        1/1      1.59G      3.498      4.559      3.581     0.1208    0.08133    0.01241         26        640:  82%|████████▏ | 494/604        1/1      1.59G      3.498      4.559      3.581     0.1208    0.08133    0.01241         26        640:  82%|████████▏ | 496/604        1/1      1.59G      3.496      4.557       3.58     0.1207    0.08126     0.0124         20        640:  82%|████████▏ | 496/604        1/1      1.59G      3.494      4.555      3.577     0.1206    0.08118    0.01238         20        640:  82%|████████▏ | 496/604        1/1      1.59G      3.494      4.555      3.577     0.1206    0.08118    0.01238         20        640:  82%|████████▏ | 498/604        1/1      1.59G      3.492      4.552      3.575     0.1204     0.0811    0.01237         50        640:  82%|████████▏ | 498/604        1/1      1.59G       3.49       4.55      3.574     0.1203    0.08101    0.01236         17        640:  82%|████████▏ | 498/604        1/1      1.59G       3.49       4.55      3.574     0.1203    0.08101    0.01236         17        640:  83%|████████▎ | 500/604        1/1      1.59G      3.489      4.549      3.573     0.1203    0.08097    0.01235         19        640:  83%|████████▎ | 500/604        1/1      1.59G      3.487      4.547      3.571     0.1202    0.08092    0.01234         21        640:  83%|████████▎ | 500/604        1/1      1.59G      3.487      4.547      3.571     0.1202    0.08092    0.01234         21        640:  83%|████████▎ | 502/604        1/1      1.59G      3.488      4.546       3.57       0.12    0.08086    0.01233         34        640:  83%|████████▎ | 502/604        1/1      1.59G      3.487      4.544      3.569     0.1199    0.08086    0.01232         19        640:  83%|████████▎ | 502/604        1/1      1.59G      3.487      4.544      3.569     0.1199    0.08086    0.01232         19        640:  83%|████████▎ | 504/604        1/1      1.59G      3.485      4.543      3.568     0.1198    0.08078     0.0123         12        640:  83%|████████▎ | 504/604        1/1      1.59G      3.484      4.542      3.565     0.1197     0.0808    0.01229         21        640:  83%|████████▎ | 504/604        1/1      1.59G      3.484      4.542      3.565     0.1197     0.0808    0.01229         21        640:  84%|████████▍ | 506/604        1/1      1.59G      3.483       4.54      3.564     0.1196    0.08075    0.01228         20        640:  84%|████████▍ | 506/604        1/1      1.59G      3.482      4.538      3.563     0.1195    0.08068    0.01227         29        640:  84%|████████▍ | 506/604        1/1      1.59G      3.482      4.538      3.563     0.1195    0.08068    0.01227         29        640:  84%|████████▍ | 508/604        1/1      1.59G      3.482      4.538      3.563     0.1194    0.08066    0.01226         16        640:  84%|████████▍ | 508/604        1/1      1.59G      3.481      4.539      3.562     0.1193    0.08058    0.01225         15        640:  84%|████████▍ | 508/604        1/1      1.59G      3.481      4.539      3.562     0.1193    0.08058    0.01225         15        640:  84%|████████▍ | 510/604        1/1      1.59G       3.48      4.537       3.56     0.1192    0.08049    0.01224         29        640:  84%|████████▍ | 510/604        1/1      1.59G      3.479      4.536       3.56     0.1191    0.08044    0.01223         21        640:  84%|████████▍ | 510/604        1/1      1.59G      3.479      4.536       3.56     0.1191    0.08044    0.01223         21        640:  85%|████████▍ | 512/604        1/1      1.59G      3.479      4.535      3.559      0.119    0.08037    0.01222         28        640:  85%|████████▍ | 512/604        1/1      1.59G      3.477      4.534      3.557     0.1189    0.08033    0.01221         28        640:  85%|████████▍ | 512/604        1/1      1.59G      3.477      4.534      3.557     0.1189    0.08033    0.01221         28        640:  85%|████████▌ | 514/604        1/1      1.59G      3.475      4.532      3.555     0.1188    0.08025     0.0122         18        640:  85%|████████▌ | 514/604        1/1      1.59G      3.473       4.53      3.553     0.1187    0.08021    0.01219         15        640:  85%|████████▌ | 514/604        1/1      1.59G      3.473       4.53      3.553     0.1187    0.08021    0.01219         15        640:  85%|████████▌ | 516/604        1/1      1.59G      3.473      4.528      3.552     0.1185    0.08013    0.01217         25        640:  85%|████████▌ | 516/604        1/1      1.59G      3.473      4.528      3.551     0.1184    0.08011    0.01216         19        640:  85%|████████▌ | 516/604        1/1      1.59G      3.473      4.528      3.551     0.1184    0.08011    0.01216         19        640:  86%|████████▌ | 518/604        1/1      1.59G      3.472      4.527      3.549     0.1183    0.08008    0.01215         26        640:  86%|████████▌ | 518/604        1/1      1.59G      3.469      4.524      3.548     0.1182    0.08005    0.01214         20        640:  86%|████████▌ | 518/604        1/1      1.59G      3.469      4.524      3.548     0.1182    0.08005    0.01214         20        640:  86%|████████▌ | 520/604        1/1      1.59G      3.468      4.522      3.546     0.1181    0.07997    0.01213         47        640:  86%|████████▌ | 520/604        1/1      1.59G      3.466      4.519      3.544     0.1179     0.0799    0.01211         42        640:  86%|████████▌ | 520/604        1/1      1.59G      3.466      4.519      3.544     0.1179     0.0799    0.01211         42        640:  86%|████████▋ | 522/604        1/1      1.59G      3.465       4.52      3.544     0.1178    0.07983     0.0121          9        640:  86%|████████▋ | 522/604        1/1      1.59G      3.464      4.518      3.542     0.1177    0.07981    0.01209         28        640:  86%|████████▋ | 522/604        1/1      1.59G      3.464      4.518      3.542     0.1177    0.07981    0.01209         28        640:  87%|████████▋ | 524/604        1/1      1.59G      3.463      4.517      3.542     0.1176    0.07972    0.01207         31        640:  87%|████████▋ | 524/604        1/1      1.59G      3.461      4.514       3.54     0.1174    0.07964    0.01206         24        640:  87%|████████▋ | 524/604        1/1      1.59G      3.461      4.514       3.54     0.1174    0.07964    0.01206         24        640:  87%|████████▋ | 526/604        1/1      1.59G       3.46      4.515      3.539     0.1174    0.07959    0.01206         15        640:  87%|████████▋ | 526/604        1/1      1.59G      3.458      4.514      3.537     0.1172    0.07952    0.01204         15        640:  87%|████████▋ | 526/604        1/1      1.59G      3.458      4.514      3.537     0.1172    0.07952    0.01204         15        640:  87%|████████▋ | 528/604        1/1      1.59G      3.457      4.512      3.536     0.1172    0.07947    0.01204         24        640:  87%|████████▋ | 528/604        1/1      1.59G      3.456       4.51      3.536     0.1171    0.07941    0.01203         46        640:  87%|████████▋ | 528/604        1/1      1.59G      3.456       4.51      3.536     0.1171    0.07941    0.01203         46        640:  88%|████████▊ | 530/604        1/1      1.59G      3.455       4.51      3.535      0.117    0.07937    0.01202         16        640:  88%|████████▊ | 530/604        1/1      1.59G      3.454      4.509      3.534      0.117    0.07931    0.01201         17        640:  88%|████████▊ | 530/604        1/1      1.59G      3.454      4.509      3.534      0.117    0.07931    0.01201         17        640:  88%|████████▊ | 532/604        1/1      1.59G      3.453      4.507      3.533     0.1168    0.07923      0.012         25        640:  88%|████████▊ | 532/604        1/1      1.59G      3.451      4.504      3.532     0.1168     0.0792    0.01199         26        640:  88%|████████▊ | 532/604        1/1      1.59G      3.451      4.504      3.532     0.1168     0.0792    0.01199         26        640:  88%|████████▊ | 534/604        1/1      1.59G       3.45      4.503       3.53     0.1167    0.07913    0.01198         28        640:  88%|████████▊ | 534/604        1/1      1.59G      3.448      4.502      3.529     0.1166    0.07906    0.01197         20        640:  88%|████████▊ | 534/604        1/1      1.59G      3.448      4.502      3.529     0.1166    0.07906    0.01197         20        640:  89%|████████▊ | 536/604        1/1      1.59G      3.447        4.5      3.528     0.1164    0.07905    0.01196         31        640:  89%|████████▊ | 536/604        1/1      1.59G      3.446      4.497      3.528     0.1163    0.07903    0.01195         41        640:  89%|████████▊ | 536/604        1/1      1.59G      3.446      4.497      3.528     0.1163    0.07903    0.01195         41        640:  89%|████████▉ | 538/604        1/1      1.59G      3.445      4.496      3.527     0.1163    0.07896    0.01194         72        640:  89%|████████▉ | 538/604        1/1      1.59G      3.444      4.494      3.526     0.1162    0.07892    0.01194         36        640:  89%|████████▉ | 538/604        1/1      1.59G      3.444      4.494      3.526     0.1162    0.07892    0.01194         36        640:  89%|████████▉ | 540/604        1/1      1.59G      3.442      4.492      3.525     0.1161     0.0789    0.01192         25        640:  89%|████████▉ | 540/604        1/1      1.59G      3.441      4.491      3.524      0.116    0.07887    0.01191         31        640:  89%|████████▉ | 540/604        1/1      1.59G      3.441      4.491      3.524      0.116    0.07887    0.01191         31        640:  90%|████████▉ | 542/604        1/1      1.59G      3.439      4.489      3.522     0.1158     0.0788     0.0119         11        640:  90%|████████▉ | 542/604        1/1      1.59G      3.436      4.488       3.52     0.1157    0.07877    0.01189         15        640:  90%|████████▉ | 542/604        1/1      1.59G      3.436      4.488       3.52     0.1157    0.07877    0.01189         15        640:  90%|█████████ | 544/604        1/1      1.59G      3.435      4.488       3.52     0.1157    0.07874    0.01188         17        640:  90%|█████████ | 544/604        1/1      1.59G      3.434      4.487      3.519     0.1156    0.07868    0.01187         29        640:  90%|█████████ | 544/604        1/1      1.59G      3.434      4.487      3.519     0.1156    0.07868    0.01187         29        640:  90%|█████████ | 546/604        1/1      1.59G      3.433      4.486      3.518     0.1155    0.07866    0.01186         18        640:  90%|█████████ | 546/604        1/1      1.59G      3.433      4.485      3.516     0.1154     0.0786    0.01185         27        640:  90%|█████████ | 546/604        1/1      1.59G      3.433      4.485      3.516     0.1154     0.0786    0.01185         27        640:  91%|█████████ | 548/604        1/1      1.59G      3.432      4.484      3.516     0.1153    0.07855    0.01184         28        640:  91%|█████████ | 548/604        1/1      1.59G       3.43      4.483      3.514     0.1151    0.07852    0.01183          8        640:  91%|█████████ | 548/604        1/1      1.59G       3.43      4.483      3.514     0.1151    0.07852    0.01183          8        640:  91%|█████████ | 550/604        1/1      1.59G      3.429      4.485      3.513     0.1151    0.07844    0.01182         13        640:  91%|█████████ | 550/604        1/1      1.59G      3.428      4.483      3.512      0.115    0.07837    0.01181         27        640:  91%|█████████ | 550/604        1/1      1.59G      3.428      4.483      3.512      0.115    0.07837    0.01181         27        640:  91%|█████████▏| 552/604        1/1      1.59G      3.426      4.481      3.511      0.115    0.07832    0.01181         21        640:  91%|█████████▏| 552/604        1/1      1.59G      3.425      4.479       3.51     0.1149    0.07828     0.0118         29        640:  91%|█████████▏| 552/604        1/1      1.59G      3.425      4.479       3.51     0.1149    0.07828     0.0118         29        640:  92%|█████████▏| 554/604        1/1      1.59G      3.424      4.478      3.509     0.1148    0.07821    0.01179         24        640:  92%|█████████▏| 554/604        1/1      1.59G      3.424      4.477      3.508     0.1147    0.07814    0.01178         25        640:  92%|█████████▏| 554/604        1/1      1.59G      3.424      4.477      3.508     0.1147    0.07814    0.01178         25        640:  92%|█████████▏| 556/604        1/1      1.59G      3.423      4.475      3.507     0.1146    0.07808    0.01177         38        640:  92%|█████████▏| 556/604        1/1      1.59G      3.422      4.473      3.505     0.1146    0.07806    0.01177         24        640:  92%|█████████▏| 556/604        1/1      1.59G      3.422      4.473      3.505     0.1146    0.07806    0.01177         24        640:  92%|█████████▏| 558/604        1/1      1.59G       3.42      4.472      3.504     0.1144      0.078    0.01175         13        640:  92%|█████████▏| 558/604        1/1      1.59G      3.419       4.47      3.503     0.1143    0.07792    0.01174         28        640:  92%|█████████▏| 558/604        1/1      1.59G      3.419       4.47      3.503     0.1143    0.07792    0.01174         28        640:  93%|█████████▎| 560/604        1/1      1.59G      3.418      4.469      3.502     0.1142    0.07784    0.01173         21        640:  93%|█████████▎| 560/604        1/1      1.59G      3.416      4.466        3.5     0.1141    0.07777    0.01172         29        640:  93%|█████████▎| 560/604        1/1      1.59G      3.416      4.466        3.5     0.1141    0.07777    0.01172         29        640:  93%|█████████▎| 562/604        1/1      1.59G      3.415      4.463      3.498      0.114    0.07772    0.01171         30        640:  93%|█████████▎| 562/604        1/1      1.59G      3.414      4.461      3.497     0.1139    0.07768     0.0117         32        640:  93%|█████████▎| 562/604        1/1      1.59G      3.414      4.461      3.497     0.1139    0.07768     0.0117         32        640:  93%|█████████▎| 564/604        1/1      1.59G      3.413      4.459      3.496     0.1138    0.07762    0.01169         26        640:  93%|█████████▎| 564/604        1/1      1.59G      3.412      4.459      3.495     0.1137    0.07765    0.01168         15        640:  93%|█████████▎| 564/604        1/1      1.59G      3.412      4.459      3.495     0.1137    0.07765    0.01168         15        640:  94%|█████████▎| 566/604        1/1      1.59G      3.411      4.458      3.493     0.1136    0.07764    0.01167         22        640:  94%|█████████▎| 566/604        1/1      1.59G      3.409      4.456      3.492     0.1136    0.07762    0.01167         29        640:  94%|█████████▎| 566/604        1/1      1.59G      3.409      4.456      3.492     0.1136    0.07762    0.01167         29        640:  94%|█████████▍| 568/604        1/1      1.59G      3.407      4.453      3.491     0.1135    0.07756    0.01166         21        640:  94%|█████████▍| 568/604        1/1      1.59G      3.406      4.451       3.49     0.1134    0.07751    0.01165         22        640:  94%|█████████▍| 568/604        1/1      1.59G      3.406      4.451       3.49     0.1134    0.07751    0.01165         22        640:  94%|█████████▍| 570/604        1/1      1.59G      3.405       4.45      3.489     0.1133    0.07744    0.01164         24        640:  94%|█████████▍| 570/604        1/1      1.59G      3.404      4.448      3.488     0.1132    0.07736    0.01163         26        640:  94%|█████████▍| 570/604        1/1      1.59G      3.404      4.448      3.488     0.1132    0.07736    0.01163         26        640:  95%|█████████▍| 572/604        1/1      1.59G      3.403      4.447      3.487      0.113    0.07734    0.01161         16        640:  95%|█████████▍| 572/604        1/1      1.59G      3.401      4.447      3.486     0.1129    0.07725     0.0116         13        640:  95%|█████████▍| 572/604        1/1      1.59G      3.401      4.447      3.486     0.1129    0.07725     0.0116         13        640:  95%|█████████▌| 574/604        1/1      1.59G      3.401      4.445      3.484     0.1129     0.0772     0.0116         43        640:  95%|█████████▌| 574/604        1/1      1.59G      3.399      4.442      3.482     0.1128    0.07715    0.01159         26        640:  95%|█████████▌| 574/604        1/1      1.59G      3.399      4.442      3.482     0.1128    0.07715    0.01159         26        640:  95%|█████████▌| 576/604        1/1      1.59G      3.397       4.44      3.481     0.1127    0.07711    0.01158         28        640:  95%|█████████▌| 576/604        1/1      1.59G      3.396      4.439       3.48     0.1126    0.07708    0.01157         17        640:  95%|█████████▌| 576/604        1/1      1.59G      3.396      4.439       3.48     0.1126    0.07708    0.01157         17        640:  96%|█████████▌| 578/604        1/1      1.59G      3.395      4.439       3.48     0.1125    0.07704    0.01156         15        640:  96%|█████████▌| 578/604        1/1      1.59G      3.394      4.438      3.479     0.1125      0.077    0.01156         22        640:  96%|█████████▌| 578/604        1/1      1.59G      3.394      4.438      3.479     0.1125      0.077    0.01156         22        640:  96%|█████████▌| 580/604        1/1      1.59G      3.393      4.439      3.479     0.1124    0.07697    0.01155         11        640:  96%|█████████▌| 580/604        1/1      1.59G      3.391      4.437      3.477     0.1123    0.07687    0.01154         16        640:  96%|█████████▌| 580/604        1/1      1.59G      3.391      4.437      3.477     0.1123    0.07687    0.01154         16        640:  96%|█████████▋| 582/604        1/1      1.59G       3.39      4.434      3.475     0.1122    0.07684    0.01153         30        640:  96%|█████████▋| 582/604        1/1      1.59G      3.388      4.432      3.474     0.1121    0.07676    0.01152         27        640:  96%|█████████▋| 582/604        1/1      1.59G      3.388      4.432      3.474     0.1121    0.07676    0.01152         27        640:  97%|█████████▋| 584/604        1/1      1.59G      3.386      4.431      3.473     0.1121    0.07673    0.01151         20        640:  97%|█████████▋| 584/604        1/1      1.59G      3.386      4.429      3.472     0.1119    0.07668     0.0115         27        640:  97%|█████████▋| 584/604        1/1      1.59G      3.386      4.429      3.472     0.1119    0.07668     0.0115         27        640:  97%|█████████▋| 586/604        1/1      1.59G      3.384      4.428      3.471     0.1119    0.07665     0.0115         21        640:  97%|█████████▋| 586/604        1/1      1.59G      3.383      4.427      3.469     0.1118     0.0766    0.01149         17        640:  97%|█████████▋| 586/604        1/1      1.59G      3.383      4.427      3.469     0.1118     0.0766    0.01149         17        640:  97%|█████████▋| 588/604        1/1      1.59G      3.382      4.425      3.468     0.1117    0.07655    0.01148         34        640:  97%|█████████▋| 588/604        1/1      1.59G       3.38      4.423      3.467     0.1116    0.07654    0.01147         23        640:  97%|█████████▋| 588/604        1/1      1.59G       3.38      4.423      3.467     0.1116    0.07654    0.01147         23        640:  98%|█████████▊| 590/604        1/1      1.59G      3.379      4.422      3.466     0.1115    0.07651    0.01146         20        640:  98%|█████████▊| 590/604        1/1      1.59G      3.378      4.421      3.465     0.1114    0.07644    0.01144         21        640:  98%|█████████▊| 590/604        1/1      1.59G      3.378      4.421      3.465     0.1114    0.07644    0.01144         21        640:  98%|█████████▊| 592/604        1/1      1.59G      3.377      4.419      3.464     0.1113    0.07638    0.01143         28        640:  98%|█████████▊| 592/604        1/1      1.59G      3.376      4.418      3.464     0.1112    0.07632    0.01143         23        640:  98%|█████████▊| 592/604        1/1      1.59G      3.376      4.418      3.464     0.1112    0.07632    0.01143         23        640:  98%|█████████▊| 594/604        1/1      1.59G      3.375      4.417      3.462     0.1111     0.0763    0.01142         14        640:  98%|█████████▊| 594/604        1/1      1.59G      3.374      4.415      3.462      0.111    0.07626    0.01141         32        640:  98%|█████████▊| 594/604        1/1      1.59G      3.374      4.415      3.462      0.111    0.07626    0.01141         32        640:  99%|█████████▊| 596/604        1/1      1.59G      3.373      4.415      3.461     0.1109    0.07618     0.0114         30        640:  99%|█████████▊| 596/604        1/1      1.59G      3.372      4.413       3.46     0.1108    0.07612    0.01139         36        640:  99%|█████████▊| 596/604        1/1      1.59G      3.372      4.413       3.46     0.1108    0.07612    0.01139         36        640:  99%|█████████▉| 598/604        1/1      1.59G       3.37      4.412       3.46     0.1107     0.0761    0.01138         30        640:  99%|█████████▉| 598/604        1/1      1.59G       3.37      4.411      3.459     0.1106    0.07604    0.01137         18        640:  99%|█████████▉| 598/604        1/1      1.59G       3.37      4.411      3.459     0.1106    0.07604    0.01137         18        640:  99%|█████████▉| 600/604        1/1      1.59G      3.369       4.41      3.458     0.1105    0.07598    0.01135         26        640:  99%|█████████▉| 600/604        1/1      1.59G      3.367      4.411      3.457     0.1104    0.07592    0.01134         10        640:  99%|█████████▉| 600/604        1/1      1.59G      3.367      4.411      3.457     0.1104    0.07592    0.01134         10        640: 100%|█████████▉| 602/604        1/1      1.59G      3.366      4.409      3.456     0.1103    0.07586    0.01133         19        640: 100%|█████████▉| 602/604        1/1      1.65G      3.365      4.407      3.454     0.1102    0.07584    0.01132         15        640: 100%|█████████▉| 602/604        1/1      1.65G      3.365      4.407      3.454     0.1102    0.07584    0.01132         15        640: 100%|██████████| 604/604        1/1      1.65G      3.365      4.407      3.454     0.1102    0.07584    0.01132         15        640: 100%|██████████| 604/604
+   📊 Detection loss total: 129.556229
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4753, cls=13.4457, dfl=2.2736
+
+🔍 [Fourier Loss Debug - Batch 461]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([20, 18])
+   - fourier_targets non-zero: 20
+   - fg_mask.sum(): 200
+   - fourier_xy_loss: 0.038967
+   - fourier_coef_loss: 0.054978
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.004117
+   📊 Detection loss total: 73.718842
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3468, cls=6.9479, dfl=1.9202
+
+🔍 [Fourier Loss Debug - Batch 471]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([33, 18])
+   - fourier_targets non-zero: 33
+   - fg_mask.sum(): 330
+   - fourier_xy_loss: 0.052373
+   - fourier_coef_loss: 0.041527
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.005403
+   📊 Detection loss total: 81.207199
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4041, cls=7.6118, dfl=2.1350
+
+🔍 [Fourier Loss Debug - Batch 481]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([13, 18])
+   - fourier_targets non-zero: 13
+   - fg_mask.sum(): 130
+   - fourier_xy_loss: 0.068355
+   - fourier_coef_loss: 0.052990
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.007047
+   📊 Detection loss total: 89.331047
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4093, cls=8.5522, dfl=2.2049
+
+🔍 [Fourier Loss Debug - Batch 491]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([16, 18])
+   - fourier_targets non-zero: 16
+   - fg_mask.sum(): 139
+   - fourier_xy_loss: 0.042084
+   - fourier_coef_loss: 0.051196
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.004413
+   📊 Detection loss total: 96.335022
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3435, cls=9.3037, dfl=2.3947
+
+🔍 [Fourier Loss Debug - Batch 501]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([19, 18])
+   - fourier_targets non-zero: 19
+   - fg_mask.sum(): 190
+   - fourier_xy_loss: 0.078653
+   - fourier_coef_loss: 0.062891
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.008117
+   📊 Detection loss total: 79.782135
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3815, cls=7.5022, dfl=2.0891
+
+🔍 [Fourier Loss Debug - Batch 511]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([29, 18])
+   - fourier_targets non-zero: 29
+   - fg_mask.sum(): 285
+   - fourier_xy_loss: 0.063875
+   - fourier_coef_loss: 0.036279
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006533
+   📊 Detection loss total: 70.870377
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3544, cls=6.6338, dfl=1.8706
+
+🔍 [Fourier Loss Debug - Batch 521]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([47, 18])
+   - fourier_targets non-zero: 47
+   - fg_mask.sum(): 450
+   - fourier_xy_loss: 0.060578
+   - fourier_coef_loss: 0.040540
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006220
+   📊 Detection loss total: 70.022316
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3502, cls=6.5599, dfl=1.8427
+
+🔍 [Fourier Loss Debug - Batch 531]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([16, 18])
+   - fourier_targets non-zero: 16
+   - fg_mask.sum(): 155
+   - fourier_xy_loss: 0.060967
+   - fourier_coef_loss: 0.056366
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006322
+   📊 Detection loss total: 92.156464
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.4405, cls=8.9370, dfl=2.1421
+
+🔍 [Fourier Loss Debug - Batch 541]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([25, 18])
+   - fourier_targets non-zero: 25
+   - fg_mask.sum(): 242
+   - fourier_xy_loss: 0.059371
+   - fourier_coef_loss: 0.068305
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006210
+   📊 Detection loss total: 71.368668
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3043, cls=6.7187, dfl=1.8980
+
+🔍 [Fourier Loss Debug - Batch 551]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([13, 18])
+   - fourier_targets non-zero: 13
+   - fg_mask.sum(): 130
+   - fourier_xy_loss: 0.084546
+   - fourier_coef_loss: 0.037718
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.008605
+   📊 Detection loss total: 102.570648
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3964, cls=10.1864, dfl=2.2386
+
+🔍 [Fourier Loss Debug - Batch 561]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([21, 18])
+   - fourier_targets non-zero: 21
+   - fg_mask.sum(): 207
+   - fourier_xy_loss: 0.053475
+   - fourier_coef_loss: 0.031368
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.005473
+   📊 Detection loss total: 79.081429
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3497, cls=7.5905, dfl=1.9451
+
+🔍 [Fourier Loss Debug - Batch 571]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([24, 18])
+   - fourier_targets non-zero: 24
+   - fg_mask.sum(): 231
+   - fourier_xy_loss: 0.033313
+   - fourier_coef_loss: 0.036846
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.003479
+   📊 Detection loss total: 76.671455
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3905, cls=7.2719, dfl=1.9215
+
+🔍 [Fourier Loss Debug - Batch 581]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([11, 18])
+   - fourier_targets non-zero: 11
+   - fg_mask.sum(): 110
+   - fourier_xy_loss: 0.054335
+   - fourier_coef_loss: 0.056461
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.005659
+   📊 Detection loss total: 97.200768
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3665, cls=9.7730, dfl=2.0106
+
+🔍 [Fourier Loss Debug - Batch 591]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([20, 18])
+   - fourier_targets non-zero: 20
+   - fg_mask.sum(): 192
+   - fourier_xy_loss: 0.061455
+   - fourier_coef_loss: 0.060240
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006386
+   📊 Detection loss total: 82.243790
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3661, cls=7.7653, dfl=2.1491
+
+🔍 [Fourier Loss Debug - Batch 601]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([26, 18])
+   - fourier_targets non-zero: 26
+   - fg_mask.sum(): 258
+   - fourier_xy_loss: 0.036332
+   - fourier_coef_loss: 0.038479
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.003787
+   📊 Detection loss total: 84.870193
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3663, cls=8.2701, dfl=1.9724
+
+🔍 [模块统计] 主模型包含的模块类型:
+   - Conv: 10个
+   - C2f: 8个
+   - SPPF: 1个
+   - Upsample: 2个
+   - Concat: 4个
+   - Detect: 1个
+   - FTInfer: 1个
+
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/75 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   1%|▏         | 1/75 [00:00<00:19,  3.78it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   3%|▎         | 2/75 [00:00<00:14,  4.92it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   4%|▍         | 3/75 [00:00<00:19,  3.68it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   5%|▌         | 4/75 [00:00<00:15,  4.58it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   7%|▋         | 5/75 [00:01<00:14,  4.99it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   9%|▉         | 7/75 [00:01<00:09,  7.00it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  11%|█         | 8/75 [00:01<00:09,  7.30it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  13%|█▎        | 10/75 [00:01<00:08,  8.00it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  16%|█▌        | 12/75 [00:01<00:06,  9.51it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  17%|█▋        | 13/75 [00:01<00:06,  9.13it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  20%|██        | 15/75 [00:02<00:06,  9.37it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  21%|██▏       | 16/75 [00:02<00:06,  9.45it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  24%|██▍       | 18/75 [00:02<00:06,  9.24it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  27%|██▋       | 20/75 [00:02<00:05,  9.96it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  29%|██▉       | 22/75 [00:02<00:05,  9.85it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  32%|███▏      | 24/75 [00:03<00:05,  9.54it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  33%|███▎      | 25/75 [00:03<00:05,  9.12it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  36%|███▌      | 27/75 [00:03<00:05,  9.25it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  39%|███▊      | 29/75 [00:03<00:04, 10.28it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  41%|████▏     | 31/75 [00:03<00:04, 10.04it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  44%|████▍     | 33/75 [00:03<00:04, 10.34it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  47%|████▋     | 35/75 [00:04<00:03, 11.07it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  49%|████▉     | 37/75 [00:04<00:03, 11.74it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  52%|█████▏    | 39/75 [00:04<00:03, 10.82it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  55%|█████▍    | 41/75 [00:04<00:03, 10.10it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  57%|█████▋    | 43/75 [00:04<00:03,  9.58it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  59%|█████▊    | 44/75 [00:04<00:03,  9.33it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  60%|██████    | 45/75 [00:05<00:03,  9.20it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  61%|██████▏   | 46/75 [00:05<00:03,  9.18it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  63%|██████▎   | 47/75 [00:05<00:03,  9.08it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  64%|██████▍   | 48/75 [00:05<00:02,  9.22it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  67%|██████▋   | 50/75 [00:05<00:02,  9.41it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  68%|██████▊   | 51/75 [00:05<00:02,  9.38it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  69%|██████▉   | 52/75 [00:05<00:02,  9.28it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  71%|███████   | 53/75 [00:05<00:02,  9.10it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  72%|███████▏  | 54/75 [00:06<00:02,  9.00it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  75%|███████▍  | 56/75 [00:06<00:02,  9.45it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  77%|███████▋  | 58/75 [00:06<00:01,  9.87it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  79%|███████▊  | 59/75 [00:06<00:01,  9.76it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  80%|████████  | 60/75 [00:06<00:01,  9.64it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  83%|████████▎ | 62/75 [00:06<00:01, 10.63it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  85%|████████▌ | 64/75 [00:07<00:00, 11.05it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  88%|████████▊ | 66/75 [00:07<00:00, 10.84it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  91%|█████████ | 68/75 [00:07<00:00, 10.70it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  93%|█████████▎| 70/75 [00:07<00:00, 10.77it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  96%|█████████▌| 72/75 [00:07<00:00, 10.37it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  99%|█████████▊| 74/75 [00:07<00:00, 10.10it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:08<00:00,  9.34it/s
+🔍 [init_criterion] 检查检测头 stride:
+   - Detect (层25): stride = tensor([ 8., 16., 32.])
+   - FTInfer (层26): stride = tensor([ 8., 16., 32.])
+   - DetectionModel.stride: tensor([ 8., 16., 32.])
+✅ [DetectionModel] 启用改进的傅里叶损失 (end_to_end_fourier_loss_improved)
+   - 简单有效的实现（已验证results3: 0.612）
+   - 适合YOLOv8的anchor-free特性
+   - ft_coef_weight: 0.004, ft_xy_weight: 0.1
+   - n_loop: 8, use_gradient_stop: False
+✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=0.1, ft_coef_weight=0.004, n_loop=8, cm=启用
+✅ 双检测头模型：使用全部6个输出(Detect+FTInfer)进行傅里叶损失计算
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+
+🎯 [统一Fourier Loss]:
+   - fg_mask shape: torch.Size([16, 8400])
+   - fg_mask正样本数: 170
+   - fourier_targets shape: torch.Size([18, 18])
+   - anchor_points shape: torch.Size([8400, 2])
+
+🔍 [维度匹配调试]:
+   - fg_mask原始: torch.Size([16, 8400])
+   - fg_mask扩展后: torch.Size([16, 25200])
+   - all_ft_preds: torch.Size([16, 25200, 18])
+   - ✅ 维度匹配: 25200 == 25200
+✅ [统一匹配] 匹配样本数: 510
+
+✅ [系数对比] 直接比较归一化值:
+   - 预测范围: [-0.690, 0.830]
+   - 目标范围: [-0.020, 0.022]
+   - 预测均值: 0.1029
+   - 目标均值: 0.0040
+
+🔍 [Fourier Loss Debug - Batch 1]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([18, 18])
+   - fourier_targets non-zero: 18
+   - fg_mask.sum(): 170
+   - fourier_xy_loss: 0.059161
+   - fourier_coef_loss: 0.035251
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.006057
+   📊 Detection loss total: 208.304520
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3367, cls=11.4346, dfl=1.2477
+
+🔍 [Fourier Loss Debug - Batch 11]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([27, 18])
+   - fourier_targets non-zero: 27
+   - fg_mask.sum(): 270
+   - fourier_xy_loss: 0.070158
+   - fourier_coef_loss: 0.049638
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.007214
+   📊 Detection loss total: 152.279572
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3015, cls=7.3863, dfl=1.8297
+
+🔍 [Fourier Loss Debug - Batch 21]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([25, 18])
+   - fourier_targets non-zero: 25
+   - fg_mask.sum(): 250
+   - fourier_xy_loss: 0.041529
+   - fourier_coef_loss: 0.100657
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.004556
+   📊 Detection loss total: 208.501572
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.4227, cls=9.9906, dfl=2.6180
+
+🔍 [Fourier Loss Debug - Batch 31]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([38, 18])
+   - fourier_targets non-zero: 38
+   - fg_mask.sum(): 378
+   - fourier_xy_loss: 0.109277
+   - fourier_coef_loss: 0.091068
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.011292
+   📊 Detection loss total: 164.264648
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3432, cls=8.0231, dfl=1.9002
+
+🔍 [Fourier Loss Debug - Batch 41]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([84, 18])
+   - fourier_targets non-zero: 84
+   - fg_mask.sum(): 826
+   - fourier_xy_loss: 0.034108
+   - fourier_coef_loss: 0.053666
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.003625
+   📊 Detection loss total: 155.827637
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3469, cls=7.5724, dfl=1.8200
+
+🔍 [Fourier Loss Debug - Batch 51]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([82, 18])
+   - fourier_targets non-zero: 82
+   - fg_mask.sum(): 812
+   - fourier_xy_loss: 0.030404
+   - fourier_coef_loss: 0.052167
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.003249
+   📊 Detection loss total: 181.885757
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.4668, cls=8.5590, dfl=2.3420
+
+🔍 [Fourier Loss Debug - Batch 61]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([50, 18])
+   - fourier_targets non-zero: 50
+   - fg_mask.sum(): 500
+   - fourier_xy_loss: 0.069762
+   - fourier_coef_loss: 0.049110
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.007173
+   📊 Detection loss total: 139.203247
+   📈 Fourier / Detection ratio: 0.01%
+   - Detection loss: box=0.3336, cls=6.6462, dfl=1.7204
+
+🔍 [Fourier Loss Debug - Batch 71]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([58, 18])
+   - fourier_targets non-zero: 58
+   - fg_mask.sum(): 572
+   - fourier_xy_loss: 0.056639
+   - fourier_coef_loss: 0.083634
+   - ft_xy_weight: 0.1
+   - ft_coef_weight: 0.004
+   ⚡ Weighted Fourier Total: 0.005998
+   📊 Detection loss total: 137.145569
+   📈 Fourier / Detection ratio: 0.00%
+   - Detection loss: box=0.3483, cls=6.4491, dfl=1.7742
+                   all       1185       4181       0.25      0.213      0.154     0.0491
+
+1 epochs completed in 0.018 hours.
+Optimizer stripped from runs/detect/test_1epoch/weights/last.pt, 8.3MB
+Optimizer stripped from runs/detect/test_1epoch/weights/best.pt, 8.3MB
+
+Validating runs/detect/test_1epoch/weights/best.pt...
+Ultralytics 8.2.88 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24210MiB)
+YOLOv8n-Fourier-Separated summary (fused): 78 layers, 3,117,636 parameters, 0 gradients, 8.3 GFLOPs
+
+--- AutoBackend: PyTorch model loaded/created: <class 'ultralytics.nn.tasks.DetectionModel'> ---
+--- AutoBackend: About to potentially call model for the first time internally (if any implicit calls exist) ---
+--- AutoBackend: __init__ completed. PT=True, JIT=False, ONNX=False ---
+--- AutoBackend.warmup called (Entrance) ---
+    Warmup imgsz: (1, 3, 640, 640)
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([1, 3, 640, 640])
+--- AutoBackend.warmup called (Exit) ---
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/75 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   3%|▎         | 2/75 [00:00<00:08,  8.62it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   4%|▍         | 3/75 [00:00<00:12,  5.76it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   5%|▌         | 4/75 [00:00<00:11,  6.33it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   8%|▊         | 6/75 [00:00<00:08,  7.93it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  12%|█▏        | 9/75 [00:00<00:05, 12.25it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  16%|█▌        | 12/75 [00:01<00:04, 14.99it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  20%|██        | 15/75 [00:01<00:03, 16.64it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  23%|██▎       | 17/75 [00:01<00:03, 17.27it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  25%|██▌       | 19/75 [00:01<00:03, 17.79it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  28%|██▊       | 21/75 [00:01<00:03, 17.95it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  32%|███▏      | 24/75 [00:01<00:02, 18.67it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  35%|███▍      | 26/75 [00:01<00:02, 18.69it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  37%|███▋      | 28/75 [00:01<00:02, 18.45it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  41%|████▏     | 31/75 [00:02<00:02, 19.64it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  45%|████▌     | 34/75 [00:02<00:02, 20.18it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  49%|████▉     | 37/75 [00:02<00:01, 20.63it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  53%|█████▎    | 40/75 [00:02<00:01, 19.08it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  56%|█████▌    | 42/75 [00:02<00:01, 18.37it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  59%|█████▊    | 44/75 [00:02<00:01, 17.69it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  61%|██████▏   | 46/75 [00:02<00:01, 17.28it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  64%|██████▍   | 48/75 [00:02<00:01, 17.20it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  67%|██████▋   | 50/75 [00:03<00:01, 16.75it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  69%|██████▉   | 52/75 [00:03<00:01, 16.57it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  72%|███████▏  | 54/75 [00:03<00:01, 16.65it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  75%|███████▍  | 56/75 [00:03<00:01, 16.72it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  79%|███████▊  | 59/75 [00:03<00:00, 17.59it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  81%|████████▏ | 61/75 [00:03<00:00, 17.28it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  84%|████████▍ | 63/75 [00:03<00:00, 17.78it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  87%|████████▋ | 65/75 [00:03<00:00, 17.89it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  89%|████████▉ | 67/75 [00:04<00:00, 17.68it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  92%|█████████▏| 69/75 [00:04<00:00, 18.17it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  95%|█████████▍| 71/75 [00:04<00:00, 17.62it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  97%|█████████▋| 73/75 [00:04<00:00, 16.94it/s                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:04<00:00, 16.60it/s--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([16, 3, 640, 640])
+--- AutoBackend.forward called (Entrance) ---
+    Input image shape: torch.Size([1, 3, 640, 640])
+                   all       1185       4181      0.249      0.213      0.154      0.049
+               Hardhat        279       1249     0.0984      0.192     0.0587     0.0169
+            NO-Hardhat        198        867      0.201      0.249      0.139     0.0422
+           Safety Vest        210        605     0.0169    0.00165    0.00815    0.00188
+                Gloves        245        572      0.543       0.54      0.409      0.145
+             NO-Gloves        276        631      0.251     0.0444     0.0722     0.0192
+               Goggles        229        257      0.387       0.25      0.237     0.0681
+Speed: 0.2ms preprocess, 0.6ms inference, 0.0ms loss, 1.3ms postprocess per image
+Results saved to [1mruns/detect/test_1epoch[0m
+
+
+================================================================================
+✅ 测试完成！
+================================================================================
+
+🔍 检查日志，应该看到:
+
+1️⃣  数据加载阶段:
+   ✅ '从.ft文件加载真实轮廓数据'
+
+2️⃣  第一个batch:
+   ✅ '预测范围: [-0.999, 0.999]' ← Tanh生效！
+   ✅ '目标范围: [-0.256, 0.182]' ← 真实轮廓！
+
+3️⃣  训练指标:
+   ft_xy_loss:    0.015-0.025 (正常)
+   ft_coef_loss:  0.0005-0.002 (正常)
+
+如果以上都看到了 → 所有修复成功！可以开始完整训练！
+================================================================================

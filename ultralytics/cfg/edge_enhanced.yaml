@@ -1,0 +1,61 @@
+# YOLOv8 边缘特征增强配置文件
+# 使用方法: yolo train cfg=edge_enhanced.yaml
+
+# 基础训练参数
+task: detect
+mode: train
+model: yolov8n.yaml
+data: coco128.yaml
+
+# 训练设置
+epochs: 100
+batch: 16
+imgsz: 640
+device: 0
+
+# 优化器设置
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+
+# 边缘特征增强设置
+use_edge_loss: True
+edge_weight: 0.5      # 边缘损失权重
+fourier_weight: 0.3   # 傅里叶损失权重
+
+# 数据增强
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+degrees: 0.0
+translate: 0.1
+scale: 0.5
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.0
+copy_paste: 0.0
+
+# 保存设置
+save: True
+save_period: 10
+exist_ok: True
+project: runs/train_edge
+name: edge_enhanced
+
+# 验证设置
+val: True
+plots: True
+save_txt: False
+save_conf: False
+
+# 日志设置
+verbose: True
+

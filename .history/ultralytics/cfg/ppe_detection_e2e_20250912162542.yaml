@@ -1,0 +1,181 @@
+# PPE检测端到端可微分配置
+# 基于YOLOv5-FT架构的双头设计
+
+# 模型配置
+model:
+  type: 'dual_head_yolo'  # 双头YOLO架构
+  backbone: 'yolov8n'     # 主干网络
+  
+  # 检测头配置
+  detection_head:
+    type: 'Detect'
+    nc: 5                 # PPE类别数
+    anchors: 3            # 每层anchor数
+    
+  # 傅里叶头配置  
+  fourier_head:
+    type: 'FTInfer'
+    ft_coef: 6            # 傅里叶项数（≤10，适合PPE）
+    ft_length: 26         # 2 + 4*6 = 26维特征
+    lamda: 0.5           # 形状约束权重
+    d0: 1.0              # 基础尺度
+    ec: 0.3              # 系数缩放基线
+
+# 数据配置
+data:
+  # PPE类别定义
+  classes:
+    0: 'helmet'          # 头盔
+    1: 'vest'            # 安全背心
+    2: 'gloves'          # 手套
+    3: 'goggles'         # 护目镜
+    4: 'boots'           # 安全靴
+  
+  # 数据路径
+  train: 'datasets/ppe/train'
+  val: 'datasets/ppe/val'
+  test: 'datasets/ppe/test'
+  
+  # 标签格式
+  label_format: 'dual'   # 同时包含bbox和fourier标签
+  bbox_labels: '.txt'    # YOLO格式边界框
+  fourier_labels: '.ft'  # 预计算的傅里叶系数
+
+# 训练配置
+train:
+  # 基础训练参数
+  epochs: 300
+  batch_size: 16
+  imgsz: 640
+  
+  # 优化器配置
+  optimizer: 'SGD'
+  lr0: 0.01
+  weight_decay: 0.0005
+  momentum: 0.937
+  
+  # 损失权重配置
+  loss_weights:
+    # 标准检测损失权重
+    box: 7.5             # 边界框损失
+    cls: 0.5             # 分类损失
+    dfl: 1.5             # DFL损失
+    
+    # 傅里叶损失权重
+    ft_xy: 1.0           # 傅里叶中心点损失
+    ft_coef: 1.0         # 傅里叶系数损失
+  
+  # PPE特定权重
+  ppe_class_weights:
+    helmet: 1.2          # 头盔（形状简单）
+    vest: 1.0            # 背心（中等复杂）
+    gloves: 1.5          # 手套（复杂）
+    goggles: 1.3         # 护目镜（较复杂）
+    boots: 1.1           # 靴子（相对简单）
+
+# 验证配置
+val:
+  # 验证间隔
+  val_interval: 10       # 每10个epoch验证一次
+  
+  # NMS配置
+  conf_thres: 0.25       # 置信度阈值
+  iou_thres: 0.2         # IoU阈值（傅里叶模式用较低值）
+  
+  # 评估指标
+  metrics:
+    - 'mAP@0.5'          # 标准mAP
+    - 'mAP@0.5:0.95'     # COCO mAP
+    - 'shape_accuracy'    # 形状准确性（傅里叶重建）
+
+# 数据增强配置
+augmentation:
+  # 标准增强
+  hsv_h: 0.015          # 色调偏移
+  hsv_s: 0.7            # 饱和度增益
+  hsv_v: 0.4            # 明度增益
+  
+  # 几何增强
+  degrees: 0.0          # 旋转角度
+  translate: 0.1        # 平移
+  scale: 0.5            # 缩放
+  shear: 0.0            # 剪切
+  
+  # 遮挡增强（针对PPE）
+  cutout: 0.0           # 关闭cutout（避免人工遮挡）
+  mixup: 0.0            # 关闭mixup
+  copy_paste: 0.0       # 关闭copy_paste
+
+# 推理配置
+inference:
+  # 模型文件
+  weights: 'runs/train/ppe_e2e/weights/best.pt'
+  
+  # 推理参数
+  conf_thres: 0.25
+  iou_thres: 0.2        # 傅里叶模式NMS阈值
+  max_det: 1000
+  
+  # 输出格式
+  save_txt: true        # 保存检测结果
+  save_fourier: true    # 保存傅里叶系数
+  visualize: true       # 可视化形状重建
+
+# 设备配置
+device:
+  # GPU配置
+  gpu_ids: [0]          # 使用的GPU ID
+  
+  # 分布式训练
+  distributed: false
+  sync_bn: false
+  
+  # 内存优化
+  amp: true             # 自动混合精度
+  multi_scale: false    # 多尺度训练
+
+# 日志配置
+logging:
+  # 实验名称
+  project: 'ppe_detection_e2e'
+  name: 'ft_dual_head'
+  
+  # 日志记录
+  log_interval: 100     # 每100个batch记录一次
+  save_period: 50       # 每50个epoch保存一次
+  
+  # 可视化
+  plot_training: true   # 绘制训练曲线
+  plot_results: true    # 绘制结果对比
+  
+  # WandB集成
+  wandb:
+    enabled: false
+    project: 'ppe_detection'
+    tags: ['fourier', 'dual_head', 'ppe']
+
+# 模型导出配置
+export:
+  # 导出格式
+  formats: ['torchscript', 'onnx']
+  
+  # 优化设置
+  optimize: true
+  half: false           # 避免傅里叶计算精度损失
+  
+  # 验证导出
+  verify: true
+
+# 超参数搜索配置
+hyperparameter_search:
+  # 搜索范围
+  ft_coef_weight: [0.5, 1.0, 2.0]
+  ft_xy_weight: [0.5, 1.0, 1.5]
+  
+  # 搜索方法
+  method: 'grid'
+  metric: 'mAP@0.5'
+  
+  # 早停配置
+  patience: 30
+  min_delta: 0.001

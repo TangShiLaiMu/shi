@@ -1,0 +1,129 @@
+ 迁移学习注册：将在 Trainer 构建完成后从以下路径加载权重：
+   /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v4/weights/best.pt
+数据集配置: /root/autodl-tmp/ultralytics-main/yolov11/safe.yaml
+
+🌲 [BoundaryComplexityRouter] MSDNet 风格边界复杂度路由
+   ─────────────────────────────────────────────────────
+   ├── 简单分支  ft_coef=2  →  ft_length=10维 （高频能量占比 < 25%）
+   │    └── 示例: 圆形安全帽、椭圆护目镜、规则矩形区域
+   └── 复杂分支  ft_coef=4  →  ft_length=18维 （高频能量占比 ≥ 25%）
+        └── 示例: 手套手指、背心褶皱、不规则遮挡边界
+   ─────────────────────────────────────────────────────
+   路由信号: GT 傅里叶系数高频能量占比（训练时 Oracle 路由）
+             预测系数能量占比（推理时 Self 路由，无需额外参数）
+
+New https://pypi.org/project/ultralytics/8.4.25 available 😃 Update with 'pip install -U ultralytics'
+WARNING ⚠️ 'label_smoothing' is deprecated and will be removed in in the future.
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+engine/trainer: agnostic_nms=False, amp=True, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=20, cls=0.5, conf=0.001, copy_paste=0.1, copy_paste_mode=flip, cos_lr=True, cutmix=0.0, data=/root/autodl-tmp/ultralytics-main/yolov11/safe.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=250, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.001, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.2, mode=train, model=/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/cfg/models/11/yolo11n-Edge-Fourier.yaml, momentum=0.937, mosaic=1.0, multi_scale=False, name=yolo11n-edge-fourier-v5b, nbs=64, nms=False, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=50, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/root/autodl-tmp/ultralytics-main/yolov11/runs/train, rect=False, resume=False, retina_masks=False, save=True, save_conf=False, save_crop=False, save_dir=/root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5b, save_frames=False, save_json=False, save_period=10, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.0, warmup_epochs=0.0, warmup_momentum=0.8, weight_decay=0.0005, workers=4, workspace=None
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1  25979013  ultralytics.nn.modules.network.model3.OptimizedGSCNN_edge[3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      6640  ultralytics.nn.modules.block.C3k2            [32, 64, 1, False, 0.25]      
+  3                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+  4                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     
+  5                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+  6                  -1  1     87040  ultralytics.nn.modules.block.C3k2            [128, 128, 1, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           
+  9                   8  1   2361472  ultralytics.nn.modules.network.edge_fusion.EdgeFusion[256, 256, 128, True]         
+ 10                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 11                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 
+ 12                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 13             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 14                  -1  1    111296  ultralytics.nn.modules.block.C3k2            [384, 128, 1, False]          
+ 15                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 16             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 17                  -1  1     32096  ultralytics.nn.modules.block.C3k2            [256, 64, 1, False]           
+ 18                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 19            [-1, 14]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 20                  -1  1     86720  ultralytics.nn.modules.block.C3k2            [192, 128, 1, False]          
+ 21                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 22            [-1, 11]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 23                  -1  1    378880  ultralytics.nn.modules.block.C3k2            [384, 256, 1, True]           
+ 24                  17  1      4224  ultralytics.nn.modules.conv.Conv             [64, 64, 1]                   
+ 25                  20  1     16640  ultralytics.nn.modules.conv.Conv             [128, 128, 1]                 
+ 26                  23  1     66048  ultralytics.nn.modules.conv.Conv             [256, 256, 1]                 
+ 27        [17, 20, 23]  1    432037  ultralytics.nn.modules.head.Detect           [7, [64, 128, 256]]           
+✅ [FTInfer v5] na=1 anchor-free + SEGate，ft_coef=4，cm=[1.0, 0.5, 0.3333333432674408, 0.25]
+ 28        [24, 25, 26]  1     19346  ultralytics.nn.modules.network.Filter.FTInfer[7, 4, [64, 128, 256], 1.2, 2.2, True, 0.1]
+YOLO11n-Edge-Fourier summary: 478 layers, 31,037,484 parameters, 31,037,468 gradients, 407.4 GFLOPs
+
+Freezing layer 'model.27.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3108.7±598.5 MB/s, size: 123.4 KB)
+train: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 4649 images, 0 backgrounds, 0 corrupt: 100%|██████████| 4649/4649 [00:03<00:00, 1485.69it/s]
+train: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+train: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+train: Fourier: 4649 from .ft files, 0 generated from bbox
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3005.8±421.6 MB/s, size: 92.0 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 1365 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1365/1365 [00:00<00:00, 1471.51it/s]
+val: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+val: Loading Fourier coefficients (ft_coef=4)...
+val: Fourier: 1365 from .ft files, 0 generated from bbox
+Plotting labels to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5b/labels.jpg... 
+optimizer: SGD(lr=0.001, momentum=0.937) with parameter groups 159 weight(decay=0.0), 187 weight(decay=0.0005), 188 bias(decay=0.0)
+
+✅ [pretrain callback] 权重注入完成（Trainer 重建模型后）
+   来源: /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v4/weights/best.pt
+   加载匹配: 976 / 983 个参数组
+   跳过（形状不符）: 7 个
+   新增层（随机初始化）: 12 个
+      model.28.gates.0.2.weight
+      model.28.gates.0.2.bias
+      model.28.gates.0.4.weight
+      model.28.gates.0.4.bias
+      model.28.gates.1.2.weight
+      model.28.gates.1.2.bias
+      ... 共 12 个
+   [FTInfer] ft_xy_weight=1.0, ft_coef_weight=0.05, use_router=False
+Image sizes 640 train, 640 val
+Using 4 dataloader workers
+Logging results to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5b
+Starting training for 250 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/291 [00:00<?, ?it/s]✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+✅ [ImprovedFourierLoss] 树形路由已禁用（use_router=False），所有样本统一使用 4 阶/18 维预测
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=1.0, ft_coef_weight=0.05, n_loop=8, cm=启用
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+  0%|          | 0/291 [00:00<?, ?it/s]
+Traceback (most recent call last):
+  File "yolov11/train_edge_fourier.py", line 292, in <module>
+    main()
+  File "yolov11/train_edge_fourier.py", line 205, in main
+    model.train(
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/model.py", line 796, in train
+    self.trainer.train()
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 211, in train
+    self._do_train(world_size)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/engine/trainer.py", line 390, in _do_train
+    loss, self.loss_items = self.model(batch)
+  File "/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/nn/tasks.py", line 123, in forward
+    return self.loss(x, *args, **kwargs)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/nn/tasks.py", line 372, in loss
+    return self.criterion(preds, batch)
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/utils/end_to_end_fourier_loss_improved.py", line 351, in __call__
+    fourier_xy_loss, fourier_coef_loss = self._compute_fourier_loss_unified(
+  File "/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/utils/end_to_end_fourier_loss_improved.py", line 506, in _compute_fourier_loss_unified
+    pos_gt[:, 2:] = pos_gt[:, 2:] * grid_scale               # [M, 4*ft_coef]
+RuntimeError: expand(torch.cuda.FloatTensor{[270, 270, 16]}, size=[270, 16]): the number of sizes provided (2) must be greater or equal to the number of dimensions in the tensor (3)

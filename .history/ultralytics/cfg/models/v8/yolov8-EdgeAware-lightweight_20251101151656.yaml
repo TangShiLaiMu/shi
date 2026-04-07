@@ -1,0 +1,131 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware轻量级版
+# 使用轻量级边缘提取器替代26M参数的OptimizedGSCNN_edge
+# 参数量：约1.5M (减少94%)
+
+# Parameters
+nc: 8  # number of classes
+ft_coef: 4  # Fourier coefficient terms
+lamda: 1.2  # Fourier constraint parameter
+d0: 2.2  # Fourier constraint parameter
+ec: 0.3  # Fourier coefficient scaling factor
+
+# YOLOv8 轻量级EdgeAware backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, ultralytics.nn.modules.network.model3_lightweight.OptimizedGSCNN_edge_lightweight, [3, 16, 6, 2]]  # 0-轻量级边缘提取（1.5M参数）
+  - [-1, 1, Conv, [32, 3, 2]]  # 1-P1/2
+  - [-1, 1, C2f, [32, 1, True]]
+  - [-1, 1, Conv, [64, 3, 2]]  # 3-P2/4
+  - [-1, 2, C2f, [64, 2, True]]
+  - [-1, 1, Conv, [128, 3, 2]]  # 5-P3/8
+  - [-1, 2, C2f, [128, 2, True]]
+  - [-1, 1, Conv, [256, 3, 2]]  # 7-P4/16
+  - [-1, 1, C2f, [256, 1, True]]
+  - [[4, 6, 8], 1, FourierFittingLayer, [4, 1.2, 2.2, 0.3]]  # 9-傅里叶级数拟合层
+  - [8, 1, EdgeFusion, [256, 256, 128, False]]  # 10-边缘融合（使用轻量级边缘特征）
+  - [-1, 1, SPPF, [256, 5]]  # 11
+
+# YOLOv8 双检测头架构
+head:
+  - [11, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 6], 1, Concat, [1]]  # cat backbone P3
+  - [-1, 1, C2f, [128, 1]]  # 14
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, Concat, [1]]  # cat backbone P2
+  - [-1, 1, C2f, [64, 1]]  # 17 (P3/8-small)
+
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [[-1, 14], 1, Concat, [1]]  # cat head P4
+  - [-1, 1, C2f, [128, 1]]  # 20 (P4/16-medium)
+
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 11], 1, Concat, [1]]  # cat head P5
+  - [-1, 1, C2f, [256, 1]]  # 23 (P5/32-large)
+
+  # 标准检测头
+  - [[17, 20, 23], 1, Detect, [nc]]  # 24-Detect(P3, P4, P5)
+  
+  # FT推理分支
+  - [14, 1, Conv, [64, 1, 1]]  # 25-FT分支起始
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, Concat, [1]]
+  - [-1, 1, C2f, [64, 1, False]]  # 28-FT P3特征
+
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [[-1, 14], 1, Concat, [1]]
+  - [-1, 1, C2f, [128, 1, False]]  # 31-FT P4特征
+
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 11], 1, Concat, [1]]
+  - [-1, 1, C2f, [256, 1, False]]  # 34-FT P5特征
+
+  # FT推理头
+  - [[28, 31, 34], 1, FTInfer, [nc]]  # 35-FT推理头
+
+# YOLOv8-EdgeAware轻量级版
+# 使用轻量级边缘提取器替代26M参数的OptimizedGSCNN_edge
+# 参数量：约1.5M (减少94%)
+
+# Parameters
+nc: 8  # number of classes
+ft_coef: 4  # Fourier coefficient terms
+lamda: 1.2  # Fourier constraint parameter
+d0: 2.2  # Fourier constraint parameter
+ec: 0.3  # Fourier coefficient scaling factor
+
+# YOLOv8 轻量级EdgeAware backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, ultralytics.nn.modules.network.model3_lightweight.OptimizedGSCNN_edge_lightweight, [3, 16, 6, 2]]  # 0-轻量级边缘提取（1.5M参数）
+  - [-1, 1, Conv, [32, 3, 2]]  # 1-P1/2
+  - [-1, 1, C2f, [32, 1, True]]
+  - [-1, 1, Conv, [64, 3, 2]]  # 3-P2/4
+  - [-1, 2, C2f, [64, 2, True]]
+  - [-1, 1, Conv, [128, 3, 2]]  # 5-P3/8
+  - [-1, 2, C2f, [128, 2, True]]
+  - [-1, 1, Conv, [256, 3, 2]]  # 7-P4/16
+  - [-1, 1, C2f, [256, 1, True]]
+  - [[4, 6, 8], 1, FourierFittingLayer, [4, 1.2, 2.2, 0.3]]  # 9-傅里叶级数拟合层
+  - [8, 1, EdgeFusion, [256, 256, 128, False]]  # 10-边缘融合（使用轻量级边缘特征）
+  - [-1, 1, SPPF, [256, 5]]  # 11
+
+# YOLOv8 双检测头架构
+head:
+  - [11, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 6], 1, Concat, [1]]  # cat backbone P3
+  - [-1, 1, C2f, [128, 1]]  # 14
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, Concat, [1]]  # cat backbone P2
+  - [-1, 1, C2f, [64, 1]]  # 17 (P3/8-small)
+
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [[-1, 14], 1, Concat, [1]]  # cat head P4
+  - [-1, 1, C2f, [128, 1]]  # 20 (P4/16-medium)
+
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 11], 1, Concat, [1]]  # cat head P5
+  - [-1, 1, C2f, [256, 1]]  # 23 (P5/32-large)
+
+  # 标准检测头
+  - [[17, 20, 23], 1, Detect, [nc]]  # 24-Detect(P3, P4, P5)
+  
+  # FT推理分支
+  - [14, 1, Conv, [64, 1, 1]]  # 25-FT分支起始
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, Concat, [1]]
+  - [-1, 1, C2f, [64, 1, False]]  # 28-FT P3特征
+
+  - [-1, 1, Conv, [64, 3, 2]]
+  - [[-1, 14], 1, Concat, [1]]
+  - [-1, 1, C2f, [128, 1, False]]  # 31-FT P4特征
+
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 11], 1, Concat, [1]]
+  - [-1, 1, C2f, [256, 1, False]]  # 34-FT P5特征
+
+  # FT推理头
+  - [[28, 31, 34], 1, FTInfer, [nc]]  # 35-FT推理头
+

@@ -1,0 +1,65 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware with Fourier (Single-Head Design, YOLOv5-FT Style)
+# 
+# Key improvements over dual-head design:
+# ✅ Single unified head outputs both detection and Fourier coefficients
+# ✅ No gradient conflicts between heads
+# ✅ Stable BatchNorm statistics
+# ✅ Simpler loss balancing
+# ✅ Faster convergence
+
+# Parameters
+nc: 8  # number of classes
+ft_num: 4  # number of Fourier terms (default: 4, matching YOLOv5-FT)
+
+scales:
+  n: [0.33, 0.25, 1024]
+  s: [0.33, 0.50, 1024]
+  m: [0.67, 0.75, 768]
+  l: [1.00, 1.00, 512]
+  x: [1.00, 1.25, 512]
+
+# YOLOv8-EdgeAware backbone (unchanged)
+backbone:
+  # Edge feature extraction
+  - [-1, 1, OptimizedGSCNN_edge, [64, 6, 2]]  # 0-P1/2
+  
+  # Standard YOLOv8 backbone
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]   # 4-P3
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6-P4
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8-P5
+  
+  # Edge feature fusion
+  - [8, 1, EdgeFusion, [1024, 128, False]]  # 9
+  
+  # SPPF
+  - [-1, 1, SPPF, [1024, 5]]  # 10
+
+# YOLOv8-EdgeAware head (Single-Head Design)
+head:
+  - [10, 1, nn.Upsample, [None, 2, 'nearest']]  # 11
+  - [[-1, 6], 1, Concat, [1]]  # 12
+  - [-1, 3, C2f, [512]]  # 13
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 14
+  - [[-1, 4], 1, Concat, [1]]  # 15
+  - [-1, 3, C2f, [256]]  # 16 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 17
+  - [[-1, 13], 1, Concat, [1]]  # 18
+  - [-1, 3, C2f, [512]]  # 19 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 20
+  - [[-1, 10], 1, Concat, [1]]  # 21
+  - [-1, 3, C2f, [1024]]  # 22 (P5/32-large)
+
+  # 🔧 Single unified head: outputs both detection AND Fourier coefficients
+  # Output format per anchor: [bbox(4*reg_max), classes(nc), fourier(2*ft_num)]
+  # This eliminates dual-head gradient conflicts and training instability
+  - [[16, 19, 22], 1, DetectWithFourier, [nc, ft_num]]  # 23 Unified Detection+Fourier head
+

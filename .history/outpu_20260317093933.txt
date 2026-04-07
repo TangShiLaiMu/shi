@@ -1,0 +1,439 @@
+################################################################################
+
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:41<00:00,  1.82it/s]
+                   all       1185       4186      0.665      0.749      0.793      0.514
+               Hardhat        279       1249      0.852      0.843      0.891      0.595
+            NO-Hardhat        198        867      0.836      0.894      0.927      0.654
+           Safety Vest        210        605      0.724      0.577      0.645      0.424
+        NO-Safety Vest          4          4      0.334       0.25      0.249      0.123
+                Gloves        245        572      0.876      0.923      0.942      0.712
+             NO-Gloves        276        631      0.839      0.743       0.83      0.442
+               Goggles        229        257      0.845      0.762      0.863      0.368
+            NO-Goggles          1          1     0.0111          1      0.995      0.796
+Speed: 0.2ms preprocess, 32.4ms inference, 0.0ms loss, 0.4ms postprocess per image
+Results saved to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# # EfficientNet 模型评估
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# python -c "
+> import sys; sys.path.insert(0, 'ultralytics-main')
+> from ultralytics import YOLO
+> model = YOLO('runs/train/efficientnet-b0-yolo11/weights/best.pt')
+> model.val(data='safe.yaml', imgsz=640, batch=16, device=0)
+> "
+
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+YOLO11-efficientnet summary: 325 layers, 5,386,132 parameters, 0 gradients, 9.7 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3443.4±522.6 MB/s, size: 106.4 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/valid/labels.cache... 1185 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1185/1185 [00:00<?, ?it/s]
+val: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1145-_png_jpg.rf.ecf01e9d1a6cd5f5caebf472f9235218.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -117-_png_jpg.rf.0262c83c24ce506a22432eeba76d2e2b.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1178-_png_jpg.rf.09b69b8136d4362fb3e72a9a07637538.ft
+      维度: 18 (ft_coef=4)
+val: Fourier: 1185 from .ft files, 0 generated from bbox
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:06<00:00, 10.92it/s]
+                   all       1185       4186      0.655      0.821      0.807      0.522
+               Hardhat        279       1249      0.769       0.89      0.837      0.558
+            NO-Hardhat        198        867      0.819      0.916       0.92      0.643
+           Safety Vest        210        605      0.689       0.64      0.641      0.409
+        NO-Safety Vest          4          4      0.463        0.5      0.375      0.211
+                Gloves        245        572      0.866       0.93      0.937      0.701
+             NO-Gloves        276        631       0.81      0.808      0.846      0.451
+               Goggles        229        257      0.818      0.883      0.903      0.409
+            NO-Goggles          1          1    0.00889          1      0.995      0.796
+Speed: 0.3ms preprocess, 2.5ms inference, 0.0ms loss, 0.6ms postprocess per image
+Results saved to runs/detect/val
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# 
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# # Edge+Fourier 模型评估
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# python -c "
+> import sys; sys.path.insert(0, 'ultralytics-main')
+> from ultralytics import YOLO
+> model = YOLO('runs/train/yolo11n-edge-fourier-v2/weights/best.pt')
+> model.val(data='safe.yaml', imgsz=640, batch=16, device=0)
+> "
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 1
+################################################################################
+[步骤0] 输入x:
+  Shape: (1, 256, 1, 1)
+  Range: [-0.2785, 3.6026]
+  Mean: 0.2183, Std: 0.7817
+  Has NaN: False
+  Requires grad: False
+
+[步骤1] 原始边缘特征:
+  Shape: (1, 128, 4, 4)
+  Range: [0.1575, 1.0000]
+  Mean: 0.6606, Std: 0.3157
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 1.7219]
+  Mean: 0.4324, Std: 0.6189
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2785, 3.6026]
+  attention输出 range: [0.7022, 0.7022]
+  attention mean: 0.7022
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 1.2092]
+  Mean: 0.3036, Std: 0.4346
+  裁剪后 range: [0.0000, 1.2092]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2785, 3.6026]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 2.8956]
+    Mean: 0.4366, Std: 0.7438
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 2.8956]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2785, 3.6026]
+  Residual mean: 0.2183, std: 0.7817
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 2.8956]  <- BN+ReLU
+  residual范围: [-0.2785, 3.6026]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 21.00%
+  边缘特征占比(实际): 31.58%
+  混合后 range: [-0.2228, 3.3951]
+  混合后 mean: 0.2620, std: 0.6595
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2228, 3.3951]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2228, 3.3951]
+  裁剪后 range: [-0.2228, 3.3951]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2228, 3.3951] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+YOLO11n-Edge-Fourier summary: 377 layers, 31,034,567 parameters, 0 gradients, 409.3 GFLOPs
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3570.3±610.1 MB/s, size: 108.8 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/valid/labels.cache... 1185 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1185/1185 [00:00<?, ?it/s]
+val: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1145-_png_jpg.rf.ecf01e9d1a6cd5f5caebf472f9235218.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -117-_png_jpg.rf.0262c83c24ce506a22432eeba76d2e2b.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1178-_png_jpg.rf.09b69b8136d4362fb3e72a9a07637538.ft
+      维度: 18 (ft_coef=4)
+val: Fourier: 1185 from .ft files, 0 generated from bbox
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:48<00:00,  1.53it/s]
+                   all       1185       4186      0.658      0.758      0.792      0.513
+               Hardhat        279       1249      0.855      0.839      0.894      0.598
+            NO-Hardhat        198        867      0.817      0.903       0.92      0.646
+           Safety Vest        210        605      0.704       0.61      0.643      0.411
+        NO-Safety Vest          4          4      0.346       0.25      0.249     0.0504
+                Gloves        245        572      0.858      0.935       0.94      0.704
+             NO-Gloves        276        631      0.816      0.752      0.823      0.431
+               Goggles        229        257      0.858      0.778      0.873      0.369
+            NO-Goggles          1          1    0.00999          1      0.995      0.895
+Speed: 0.2ms preprocess, 38.7ms inference, 0.0ms loss, 0.5ms postprocess per image
+Results saved to runs/detect/val2
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# conda activate dfine
+(dfine) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# ls -lh /root/autodl-tmp/ultralytics-main/D-FINE/output/dfine_hgnetv2_l_custom/
+total 5.6G
+-rw-r--r-- 1 root root 477M Mar 12 23:38 best_stg1.pth
+-rw-r--r-- 1 root root 477M Mar 12 21:24 checkpoint0011.pth
+-rw-r--r-- 1 root root 477M Mar 12 22:08 checkpoint0023.pth
+-rw-r--r-- 1 root root 477M Mar 12 22:52 checkpoint0035.pth
+-rw-r--r-- 1 root root 477M Mar 12 23:37 checkpoint0047.pth
+-rw-r--r-- 1 root root 477M Mar 13 00:22 checkpoint0059.pth
+-rw-r--r-- 1 root root 477M Mar 13 01:07 checkpoint0071.pth
+-rw-r--r-- 1 root root 477M Mar 13 01:51 checkpoint0083.pth
+-rw-r--r-- 1 root root 477M Mar 13 02:36 checkpoint0095.pth
+-rw-r--r-- 1 root root 477M Mar 13 03:21 checkpoint0107.pth
+-rw-r--r-- 1 root root 477M Mar 13 04:08 checkpoint0119.pth
+drwxr-xr-x 2 root root   89 Mar 13 02:55 eval
+-rw-r--r-- 1 root root 477M Mar 13 04:08 last.pth
+-rw-r--r-- 1 root root 395K Mar 13 04:09 log.txt
+drwxr-xr-x 2 root root 4.0K Mar 12 20:40 summary
+drwxr-xr-x 2 root root 4.0K Mar 12 20:29 train_samples
+drwxr-xr-x 2 root root 8.0K Mar 12 20:43 val_samples
+(dfine) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# cd /root/autodl-tmp/ultralytics-main/D-FINE
+(dfine) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/D-FINE# conda activate dfine
+(dfine) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/D-FINE# 
+(dfine) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/D-FINE# python train.py \
+>   -c configs/dfine/custom/dfine_hgnetv2_l_custom.yml \
+>   --use-amp --seed=0 \
+>   -r output/dfine_hgnetv2_l_custom/last.pth
+Not init distributed mode.
+cfg: 
+{'_collate_fn': None,
+ '_criterion': None,
+ '_ema': None,
+ '_evaluator': None,
+ '_lr_scheduler': None,
+ '_lr_warmup_scheduler': None,
+ '_model': None,
+ '_optimizer': None,
+ '_postprocessor': None,
+ '_scaler': None,
+ '_train_batch_size': None,
+ '_train_dataloader': None,
+ '_train_dataset': None,
+ '_train_shuffle': None,
+ '_val_batch_size': None,
+ '_val_dataloader': None,
+ '_val_dataset': None,
+ '_val_shuffle': None,
+ '_writer': None,
+ 'batch_size': None,
+ 'checkpoint_freq': 12,
+ 'clip_max_norm': 0.1,
+ 'device': '',
+ 'ema_decay': 0.9999,
+ 'ema_warmups': 2000,
+ 'epochs': 150,
+ 'find_unused_parameters': False,
+ 'last_epoch': -1,
+ 'num_workers': 0,
+ 'output_dir': './output/dfine_hgnetv2_l_custom',
+ 'print_freq': 100,
+ 'resume': 'output/dfine_hgnetv2_l_custom/last.pth',
+ 'seed': 0,
+ 'summary_dir': None,
+ 'sync_bn': True,
+ 'task': 'detection',
+ 'tuning': None,
+ 'use_amp': True,
+ 'use_ema': True,
+ 'yaml_cfg': {'DFINE': {'backbone': 'HGNetv2',
+                        'decoder': 'DFINETransformer',
+                        'encoder': 'HybridEncoder'},
+              'DFINECriterion': {'alpha': 0.75,
+                                 'gamma': 2.0,
+                                 'losses': ['vfl', 'boxes', 'local'],
+                                 'matcher': {'alpha': 0.25,
+                                             'gamma': 2.0,
+                                             'type': 'HungarianMatcher',
+                                             'weight_dict': {'cost_bbox': 5,
+                                                             'cost_class': 2,
+                                                             'cost_giou': 2}},
+                                 'reg_max': 32,
+                                 'weight_dict': {'loss_bbox': 5,
+                                                 'loss_ddf': 1.5,
+                                                 'loss_fgl': 0.15,
+                                                 'loss_giou': 2,
+                                                 'loss_vfl': 1}},
+              'DFINEPostProcessor': {'num_top_queries': 300},
+              'DFINETransformer': {'box_noise_scale': 1.0,
+                                   'cross_attn_method': 'default',
+                                   'eval_idx': -1,
+                                   'feat_channels': [256, 256, 256],
+                                   'feat_strides': [8, 16, 32],
+                                   'hidden_dim': 256,
+                                   'label_noise_ratio': 0.5,
+                                   'layer_scale': 1,
+                                   'num_denoising': 100,
+                                   'num_layers': 6,
+                                   'num_levels': 3,
+                                   'num_points': [3, 6, 3],
+                                   'num_queries': 300,
+                                   'query_select_method': 'default',
+                                   'reg_max': 32,
+                                   'reg_scale': 4},
+              'HGNetv2': {'freeze_at': 0,
+                          'freeze_norm': True,
+                          'freeze_stem_only': True,
+                          'local_model_dir': 'weight/hgnetv2/',
+                          'name': 'B4',
+                          'pretrained': False,
+                          'return_idx': [1, 2, 3]},
+              'HybridEncoder': {'act': 'silu',
+                                'depth_mult': 1,
+                                'dim_feedforward': 1024,
+                                'dropout': 0.0,
+                                'enc_act': 'gelu',
+                                'expansion': 1.0,
+                                'feat_strides': [8, 16, 32],
+                                'hidden_dim': 256,
+                                'in_channels': [512, 1024, 2048],
+                                'nhead': 8,
+                                'num_encoder_layers': 1,
+                                'use_encoder_idx': [2]},
+              '__include__': ['../../dataset/custom_detection.yml',
+                              '../../runtime.yml',
+                              '../include/dataloader.yml',
+                              '../include/optimizer.yml',
+                              '../include/dfine_hgnetv2.yml'],
+              'checkpoint_freq': 12,
+              'clip_max_norm': 0.1,
+              'config': 'configs/dfine/custom/dfine_hgnetv2_l_custom.yml',
+              'criterion': 'DFINECriterion',
+              'ema': {'decay': 0.9999,
+                      'start': 0,
+                      'type': 'ModelEMA',
+                      'warmups': 1000},
+              'epochs': 150,
+              'eval_spatial_size': [640, 640],
+              'evaluator': {'iou_types': ['bbox'], 'type': 'CocoEvaluator'},
+              'exp_name': 'baseline',
+              'find_unused_parameters': False,
+              'lr_scheduler': {'gamma': 0.1,
+                               'milestones': [500],
+                               'type': 'MultiStepLR'},
+              'lr_warmup_scheduler': {'type': 'LinearWarmup',
+                                      'warmup_duration': 500},
+              'model': 'DFINE',
+              'num_classes': 8,
+              'optimizer': {'betas': [0.9, 0.999],
+                            'lr': 0.00025,
+                            'params': [{'lr': 1.25e-05,
+                                        'params': '^(?=.*backbone)(?!.*norm|bn).*$'},
+                                       {'params': '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn)).*$',
+                                        'weight_decay': 0.0}],
+                            'type': 'AdamW',
+                            'weight_decay': 0.000125},
+              'output_dir': './output/dfine_hgnetv2_l_custom',
+              'postprocessor': 'DFINEPostProcessor',
+              'print_freq': 100,
+              'print_method': 'builtin',
+              'print_rank': 0,
+              'project_name': 'D-FINE',
+              'remap_mscoco_category': False,
+              'resume': 'output/dfine_hgnetv2_l_custom/last.pth',
+              'scaler': {'enabled': True, 'type': 'GradScaler'},
+              'seed': 0,
+              'sync_bn': True,
+              'task': 'detection',
+              'test_only': False,
+              'train_dataloader': {'collate_fn': {'base_size': 640,
+                                                  'base_size_repeat': 4,
+                                                  'ema_restart_decay': 0.9999,
+                                                  'stop_epoch': 142,
+                                                  'type': 'BatchImageCollateFunction'},
+                                   'dataset': {'ann_file': '/root/autodl-tmp/calibration_dataset/instances_train.json',
+                                               'img_folder': '/root/autodl-tmp/calibration_dataset/train/images',
+                                               'return_masks': False,
+                                               'transforms': {'ops': [{'p': 0.5,
+                                                                       'type': 'RandomPhotometricDistort'},
+                                                                      {'fill': 0,
+                                                                       'type': 'RandomZoomOut'},
+                                                                      {'p': 0.8,
+                                                                       'type': 'RandomIoUCrop'},
+                                                                      {'min_size': 1,
+                                                                       'type': 'SanitizeBoundingBoxes'},
+                                                                      {'type': 'RandomHorizontalFlip'},
+                                                                      {'size': [640,
+                                                                                640],
+                                                                       'type': 'Resize'},
+                                                                      {'min_size': 1,
+                                                                       'type': 'SanitizeBoundingBoxes'},
+                                                                      {'dtype': 'float32',
+                                                                       'scale': True,
+                                                                       'type': 'ConvertPILImage'},
+                                                                      {'fmt': 'cxcywh',
+                                                                       'normalize': True,
+                                                                       'type': 'ConvertBoxes'}],
+                                                              'policy': {'epoch': 142,
+                                                                         'name': 'stop_epoch',
+                                                                         'ops': ['RandomPhotometricDistort',
+                                                                                 'RandomZoomOut',
+                                                                                 'RandomIoUCrop']},
+                                                              'type': 'Compose'},
+                                               'type': 'CocoDetection'},
+                                   'drop_last': True,
+                                   'num_workers': 4,
+                                   'shuffle': True,
+                                   'total_batch_size': 8,
+                                   'type': 'DataLoader'},
+              'use_amp': True,
+              'use_ema': True,
+              'use_focal_loss': True,
+              'use_wandb': False,
+              'val_dataloader': {'collate_fn': {'type': 'BatchImageCollateFunction'},
+                                 'dataset': {'ann_file': '/root/autodl-tmp/calibration_dataset/instances_val.json',
+                                             'img_folder': '/root/autodl-tmp/calibration_dataset/valid/images',
+                                             'return_masks': False,
+                                             'transforms': {'ops': [{'size': [640,
+                                                                              640],
+                                                                     'type': 'Resize'},
+                                                                    {'dtype': 'float32',
+                                                                     'scale': True,
+                                                                     'type': 'ConvertPILImage'}],
+                                                            'type': 'Compose'},
+                                             'type': 'CocoDetection'},
+                                 'drop_last': False,
+                                 'num_workers': 4,
+                                 'shuffle': False,
+                                 'total_batch_size': 64,
+                                 'type': 'DataLoader'}}}
+/root/autodl-tmp/ultralytics-main/D-FINE/src/core/workspace.py:178: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  return module(**module_kwargs)
+Initial lr: [1.25e-05, 0.00025, 0.00025]
+building train_dataloader with batch_size=8...
+building val_dataloader with batch_size=64...
+Resume checkpoint from output/dfine_hgnetv2_l_custom/last.pth
+/root/autodl-tmp/ultralytics-main/D-FINE/src/solver/_solver.py:244: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  state = torch.load(path, map_location="cpu")
+Load last_epoch
+Load model.state_dict
+Load criterion.state_dict
+Load postprocessor.state_dict
+Load ema.state_dict
+Load scaler.state_dict
+Load optimizer.state_dict
+Load lr_scheduler.state_dict
+Load lr_warmup_scheduler.state_dict
+
+------------------------------------- Calculate Flops Results -------------------------------------
+Notations:
+number of parameters (Params), number of multiply-accumulate operations(MACs),
+number of floating-point operations (FLOPs), floating-point operations per second (FLOPS),
+fwd FLOPs (model forward propagation FLOPs), bwd FLOPs (model backward propagation FLOPs),
+default model backpropagation takes 2.00 times as much computation as forward propagation.
+
+Total Training Params:                                                  30.64 M 
+fwd MACs:                                                               45.2905 GMACs
+fwd FLOPs:                                                              90.7137 GFLOPS
+fwd+bwd MACs:                                                           135.872 GMACs
+fwd+bwd FLOPs:                                                          272.141 GFLOPS
+---------------------------------------------------------------------------------------------------
+{'Model FLOPs:90.7137 GFLOPS   MACs:45.2905 GMACs   Params:30668755'}
+------------------------------------------Start training-------------------------------------------
+Test:  [ 0/19]  eta: 0:01:03    time: 3.3280  data: 2.3214  max mem: 7910
+Test:  [10/19]  eta: 0:00:11    time: 1.2949  data: 0.3548  max mem: 7910
+Test:  [18/19]  eta: 0:00:01    time: 1.1518  data: 0.2576  max mem: 7910
+Test: Total time: 0:00:22 (1.1595 s / it)
+Metrics: {'f1': 0.8374483297955535, 'precision': 0.7865687303252885, 'recall': 0.8953655040611562, 'iou': 0.607771359187879, 'TPs': 3748, 'FPs': 1017, 'FNs': 438}
+Averaged stats: 
+Accumulating evaluation results...
+COCOeval_opt.accumulate() finished...
+DONE (t=0.63s).
+IoU metric: bbox
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.572
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.855
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.683
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.407
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.536
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.656
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.357
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.670
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.741
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.599
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.692
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.842
+ Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.988
+ Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.843
+best_stat: {'epoch': 119, 'coco_eval_bbox': 0.5723444298818045}
+Epoch: [120/150]  [  0/603]  eta: 0:25:38  lr: 0.000013  loss: 24.3646 (24.3646)  loss_vfl: 0.4287 (0.4287)  loss_bbox: 0.0514 (0.0514)  loss_giou: 0.3921 (0.3921)  loss_fgl: 0.9767 (0.9767)  loss_vfl_aux_0: 0.4248 (0.4248)  loss_bbox_aux_0: 0.0576 (0.0576)  loss_giou_aux_0: 0.4128 (0.4128)  loss_fgl_aux_0: 1.0051 (1.0051)  loss_ddf_aux_0: 0.0754 (0.0754)  loss_vfl_aux_1: 0.4209 (0.4209)  loss_bbox_aux_1: 0.0528 (0.0528)  loss_giou_aux_1: 0.3935 (0.3935)  loss_fgl_aux_1: 0.9809 (0.9809)  loss_ddf_aux_1: 0.0101 (0.0101)  loss_vfl_aux_2: 0.4421 (0.4421)  loss_bbox_aux_2: 0.0510 (0.0510)  loss_giou_aux_2: 0.3895 (0.3895)  loss_fgl_aux_2: 0.9771 (0.9771)  loss_ddf_aux_2: 0.0008 (0.0008)  loss_vfl_aux_3: 0.4248 (0.4248)  loss_bbox_aux_3: 0.0514 (0.0514)  loss_giou_aux_3: 0.3921 (0.3921)  loss_fgl_aux_3: 0.9769 (0.9769)  loss_ddf_aux_3: 0.0002 (0.0002)  loss_vfl_aux_4: 0.4263 (0.4263)  loss_bbox_aux_4: 0.0514 (0.0514)  loss_giou_aux_4: 0.3922 (0.3922)  loss_fgl_aux_4: 0.9768 (0.9768)  loss_ddf_aux_4: 0.0001 (0.0001)  loss_vfl_pre: 0.4248 (0.4248)  loss_bbox_pre: 0.0570 (0.0570)  loss_giou_pre: 0.4090 (0.4090)  loss_vfl_enc_0: 0.4895 (0.4895)  loss_bbox_enc_0: 0.0748 (0.0748)  loss_giou_enc_0: 0.4943 (0.4943)  loss_vfl_dn_0: 0.4033 (0.4033)  loss_bbox_dn_0: 0.0741 (0.0741)  loss_giou_dn_0: 0.3636 (0.3636)  loss_fgl_dn_0: 1.0968 (1.0968)  loss_ddf_dn_0: 0.3014 (0.3014)  loss_vfl_dn_1: 0.3359 (0.3359)  loss_bbox_dn_1: 0.0482 (0.0482)  loss_giou_dn_1: 0.2781 (0.2781)  loss_fgl_dn_1: 0.9829 (0.9829)  loss_ddf_dn_1: 0.0229 (0.0229)  loss_vfl_dn_2: 0.3257 (0.3257)  loss_bbox_dn_2: 0.0458 (0.0458)  loss_giou_dn_2: 0.2711 (0.2711)  loss_fgl_dn_2: 0.9683 (0.9683)  loss_ddf_dn_2: 0.0013 (0.0013)  loss_vfl_dn_3: 0.3232 (0.3232)  loss_bbox_dn_3: 0.0458 (0.0458)  loss_giou_dn_3: 0.2709 (0.2709)  loss_fgl_dn_3: 0.9689 (0.9689)  loss_ddf_dn_3: 0.0001 (0.0001)  loss_vfl_dn_4: 0.3203 (0.3203)  loss_bbox_dn_4: 0.0458 (0.0458)  loss_giou_dn_4: 0.2708 (0.2708)  loss_fgl_dn_4: 0.9689 (0.9689)  loss_ddf_dn_4: 0.0001 (0.0001)  loss_vfl_dn_5: 0.3213 (0.3213)  loss_bbox_dn_5: 0.0458 (0.0458)  loss_giou_dn_5: 0.2708 (0.2708)  loss_fgl_dn_5: 0.9689 (0.9689)  loss_ddf_dn_5: 0.0000 (0.0000)  loss_vfl_dn_pre: 0.4028 (0.4028)  loss_bbox_dn_pre: 0.0732 (0.0732)  loss_giou_dn_pre: 0.3626 (0.3626)  time: 2.5522  data: 1.4751  max mem: 7910
+Epoch: [120/150]  [100/603]  eta: 0:02:55  lr: 0.000013  loss: 25.3747 (25.1957)  loss_vfl: 0.3652 (0.4069)  loss_bbox: 0.0436 (0.0551)  loss_giou: 0.3139 (0.3478)  loss_fgl: 1.0774 (1.0705)  loss_vfl_aux_0: 0.4407 (0.4700)  loss_bbox_aux_0: 0.0545 (0.0616)  loss_giou_aux_0: 0.3454 (0.3719)  loss_fgl_aux_0: 1.1012 (1.1025)  loss_ddf_aux_0: 0.0556 (0.0679)  loss_vfl_aux_1: 0.3901 (0.4388)  loss_bbox_aux_1: 0.0457 (0.0560)  loss_giou_aux_1: 0.3182 (0.3513)  loss_fgl_aux_1: 1.0817 (1.0745)  loss_ddf_aux_1: 0.0073 (0.0087)  loss_vfl_aux_2: 0.3867 (0.4261)  loss_bbox_aux_2: 0.0444 (0.0553)  loss_giou_aux_2: 0.3186 (0.3482)  loss_fgl_aux_2: 1.0770 (1.0706)  loss_ddf_aux_2: 0.0008 (0.0007)  loss_vfl_aux_3: 0.3750 (0.4106)  loss_bbox_aux_3: 0.0442 (0.0551)  loss_giou_aux_3: 0.3138 (0.3478)  loss_fgl_aux_3: 1.0774 (1.0705)  loss_ddf_aux_3: 0.0001 (0.0000)  loss_vfl_aux_4: 0.3638 (0.4074)  loss_bbox_aux_4: 0.0436 (0.0551)  loss_giou_aux_4: 0.3139 (0.3478)  loss_fgl_aux_4: 1.0775 (1.0705)  loss_ddf_aux_4: -0.0000 (0.0000)  loss_vfl_pre: 0.4419 (0.4699)  loss_bbox_pre: 0.0549 (0.0618)  loss_giou_pre: 0.3431 (0.3717)  loss_vfl_enc_0: 0.4888 (0.5121)  loss_bbox_enc_0: 0.0699 (0.0910)  loss_giou_enc_0: 0.4452 (0.4922)  loss_vfl_dn_0: 0.4109 (0.4130)  loss_bbox_dn_0: 0.0633 (0.0753)  loss_giou_dn_0: 0.3417 (0.3687)  loss_fgl_dn_0: 1.1498 (1.1550)  loss_ddf_dn_0: 0.2212 (0.2463)  loss_vfl_dn_1: 0.3455 (0.3462)  loss_bbox_dn_1: 0.0410 (0.0524)  loss_giou_dn_1: 0.2743 (0.2853)  loss_fgl_dn_1: 1.0456 (1.0447)  loss_ddf_dn_1: 0.0133 (0.0178)  loss_vfl_dn_2: 0.3362 (0.3380)  loss_bbox_dn_2: 0.0406 (0.0501)  loss_giou_dn_2: 0.2733 (0.2786)  loss_fgl_dn_2: 1.0382 (1.0357)  loss_ddf_dn_2: 0.0006 (0.0013)  loss_vfl_dn_3: 0.3308 (0.3315)  loss_bbox_dn_3: 0.0410 (0.0499)  loss_giou_dn_3: 0.2723 (0.2780)  loss_fgl_dn_3: 1.0380 (1.0357)  loss_ddf_dn_3: 0.0000 (0.0001)  loss_vfl_dn_4: 0.3271 (0.3296)  loss_bbox_dn_4: 0.0410 (0.0499)  loss_giou_dn_4: 0.2723 (0.2779)  loss_fgl_dn_4: 1.0379 (1.0357)  loss_ddf_dn_4: 0.0000 (0.0000)  loss_vfl_dn_5: 0.3296 (0.3297)  loss_bbox_dn_5: 0.0410 (0.0499)  loss_giou_dn_5: 0.2723 (0.2779)  loss_fgl_dn_5: 1.0379 (1.0357)  loss_ddf_dn_5: 0.0000 (0.0000)  loss_vfl_dn_pre: 0.4111 (0.4130)  loss_bbox_dn_pre: 0.0620 (0.0764)  loss_giou_dn_pre: 0.3373 (0.3684)  time: 0.3147  data: 0.0123  max mem: 8894

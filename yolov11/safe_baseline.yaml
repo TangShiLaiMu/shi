@@ -1,0 +1,19 @@
+# PPE Dataset - 标准检测用（不含 ft_coef，避免加载傅里叶系数浪费资源）
+# 与 safe.yaml 完全相同，仅去除 ft_coef / lamda / d0 字段
+
+train: /root/autodl-tmp/ultralytics-main/datasets/train_json.txt
+val:   /root/autodl-tmp/ultralytics-main/datasets/val_json.txt
+test:  /root/autodl-tmp/ultralytics-main/datasets/test_json.txt
+
+nc: 8
+
+names: [
+  'Hardhat',
+  'NO-Hardhat',
+  'Safety Vest',
+  'NO-Safety Vest',
+  'Gloves',
+  'NO-Gloves',
+  'Goggles',
+  'NO-Goggles',
+]

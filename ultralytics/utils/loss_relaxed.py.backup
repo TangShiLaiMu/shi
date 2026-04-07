@@ -1,0 +1,18 @@
+# 备份：更宽松的TaskAlignedAssigner参数
+# 如果Epoch 5 Recall仍然<5%，可以尝试这个配置
+
+# 在 ultralytics/utils/loss.py 第196行
+# 将:
+self.assigner = TaskAlignedAssigner(topk=13, num_classes=self.nc, alpha=0.5, beta=4.0)
+
+# 改为:
+self.assigner = TaskAlignedAssigner(topk=15, num_classes=self.nc, alpha=0.5, beta=3.0)
+
+# 说明：
+# - topk: 13→15  每个GT匹配更多anchor（增加正样本）
+# - beta: 4.0→3.0 降低置信度阈值（更容易通过）
+
+
+
+
+

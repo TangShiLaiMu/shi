@@ -1,0 +1,351 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+"""
+形状感知检测损失函数
+结合边界框、傅里叶系数和形状感知分类的多任务损失
+"""
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from typing import Dict, List, Tuple, Optional
+import math
+
+from ultralytics.utils.enhanced_loss import v8DetectionLoss
+from ultralytics.nn.modules.fourier_shape_classifier import RotationInvariantLoss
+
+
+class ShapeAwareDetectionLoss(v8DetectionLoss):
+    """
+    形状感知检测损失函数
+    结合传统检测损失和傅里叶形状学习损失
+    """
+    
+    def __init__(self, model, tal_topk=10, alpha=0.5, beta=0.6, eps=1e-12, 
+                 ft_coef_weight=1.0, shape_cls_weight=0.5, rotation_loops=8, 
+                 enable_shape_learning=True):
+        """
+        初始化形状感知检测损失
+        
+        Args:
+            model: 检测模型
+            tal_topk: TAL算法的topk
+            alpha: Alpha参数
+            beta: Beta参数  
+            eps: 数值稳定性参数
+            ft_coef_weight: 傅里叶系数损失权重
+            shape_cls_weight: 形状分类损失权重
+            rotation_loops: 旋转不变性循环数
+            enable_shape_learning: 是否启用形状学习
+        """
+        super().__init__(model, tal_topk, alpha, beta, eps)
+        
+        # 形状学习相关参数
+        self.ft_coef_weight = ft_coef_weight
+        self.shape_cls_weight = shape_cls_weight
+        self.enable_shape_learning = enable_shape_learning
+        
+        # 旋转不变损失
+        self.rotation_loss = RotationInvariantLoss(n_loop=rotation_loops, ec=0.3)
+        
+        # 分类损失函数
+        self.bce_cls = nn.BCEWithLogitsLoss(reduction='none')
+        
+        # 检测模型是否有形状学习功能
+        detect_head = getattr(model.model, -1, None)
+        if detect_head and hasattr(detect_head, 'enable_shape_learning'):
+            self.model_has_shape_learning = detect_head.enable_shape_learning
+            if self.model_has_shape_learning:
+                self.ft_length = detect_head.ft_length
+                self.ft_coef = detect_head.ft_coef
+        else:
+            self.model_has_shape_learning = False
+        
+    def __call__(self, preds, batch, shape_results=None):
+        """
+        计算总损失
+        
+        Args:
+            preds: 模型预测结果
+            batch: 批次数据
+            shape_results: 形状学习结果（可选）
+            
+        Returns:
+            loss: 总损失值
+            loss_items: 各项损失的详细值
+        """
+        # 传统检测损失（边界框 + 分类）
+        if self.model_has_shape_learning and shape_results is not None:
+            # 如果有形状学习，preds可能包含傅里叶系数但不包含传统分类
+            # 我们需要重构preds以包含形状感知分类结果
+            preds_with_cls = self._add_shape_cls_to_preds(preds, shape_results)
+            detection_loss, detection_loss_items = super().__call__(preds_with_cls, batch)
+        else:
+            detection_loss, detection_loss_items = super().__call__(preds, batch)
+        
+        total_loss = detection_loss
+        
+        # 初始化损失项字典
+        loss_items = {
+            'box_loss': detection_loss_items[0] if detection_loss_items.numel() > 0 else torch.tensor(0.0),
+            'cls_loss': detection_loss_items[1] if detection_loss_items.numel() > 1 else torch.tensor(0.0),
+            'dfl_loss': detection_loss_items[2] if detection_loss_items.numel() > 2 else torch.tensor(0.0),
+            'ft_loss': torch.tensor(0.0),
+            'shape_cls_loss': torch.tensor(0.0),
+            'shape_consistency_loss': torch.tensor(0.0)
+        }
+        
+        # 形状学习损失（如果启用）
+        if self.enable_shape_learning and self.model_has_shape_learning and shape_results is not None:
+            ft_loss, shape_cls_loss, consistency_loss = self._compute_shape_losses(
+                preds, batch, shape_results
+            )
+            
+            # 添加到总损失
+            total_loss += self.ft_coef_weight * ft_loss
+            total_loss += self.shape_cls_weight * shape_cls_loss
+            total_loss += 0.1 * consistency_loss  # 一致性损失权重较小
+            
+            # 更新损失项
+            loss_items.update({
+                'ft_loss': ft_loss,
+                'shape_cls_loss': shape_cls_loss, 
+                'shape_consistency_loss': consistency_loss
+            })
+        
+        # 转换为张量用于返回
+        loss_items_tensor = torch.stack([
+            loss_items['box_loss'],
+            loss_items['cls_loss'], 
+            loss_items['dfl_loss'],
+            loss_items['ft_loss'],
+            loss_items['shape_cls_loss']
+        ])
+        
+        return total_loss, loss_items_tensor.detach()
+    
+    def _add_shape_cls_to_preds(self, preds, shape_results):
+        """
+        将形状感知分类结果添加到预测中
+        
+        Args:
+            preds: 原始预测 [bbox + ft_coeffs]
+            shape_results: 形状学习结果
+            
+        Returns:
+            完整的预测 [bbox + ft_coeffs + cls]
+        """
+        enhanced_preds = []
+        cls_logits = shape_results['fused_logits']  # [B, total_anchors, nc]
+        
+        B = preds[0].shape[0]
+        device = preds[0].device
+        
+        # 计算每个尺度的anchor数量
+        anchor_counts = []
+        for pred in preds:
+            _, _, H, W = pred.shape
+            anchor_counts.append(H * W)
+        
+        # 分解分类logits到各个尺度
+        start_idx = 0
+        for i, pred in enumerate(preds):
+            _, channels, H, W = pred.shape
+            num_anchors = anchor_counts[i]
+            
+            # 提取当前尺度的分类logits
+            current_cls = cls_logits[:, start_idx:start_idx + num_anchors, :]  # [B, H*W, nc]
+            current_cls = current_cls.permute(0, 2, 1).view(B, -1, H, W)  # [B, nc, H, W]
+            
+            # 拼接到预测中
+            enhanced_pred = torch.cat([pred, current_cls], dim=1)
+            enhanced_preds.append(enhanced_pred)
+            
+            start_idx += num_anchors
+            
+        return enhanced_preds
+    
+    def _compute_shape_losses(self, preds, batch, shape_results):
+        """
+        计算形状相关的损失
+        
+        Args:
+            preds: 模型预测
+            batch: 批次数据
+            shape_results: 形状学习结果
+            
+        Returns:
+            ft_loss: 傅里叶系数损失
+            shape_cls_loss: 形状感知分类损失
+            consistency_loss: 一致性损失
+        """
+        device = preds[0].device
+        
+        # 提取目标信息
+        targets = batch['batch_idx'], batch['cls'], batch['bboxes']
+        if 'fourier_coeffs' in batch:
+            gt_fourier = batch['fourier_coeffs']  # [num_targets, ft_length]
+        else:
+            # 如果没有傅里叶系数标注，使用边界框近似生成
+            gt_fourier = self._approximate_fourier_from_bbox(batch['bboxes'])
+        
+        # 1. 傅里叶系数损失
+        ft_loss = self._compute_fourier_coefficient_loss(preds, gt_fourier, targets)
+        
+        # 2. 形状感知分类损失
+        shape_cls_loss = self._compute_shape_classification_loss(shape_results, targets)
+        
+        # 3. 一致性损失（CNN分类 vs 形状分类）
+        consistency_loss = self._compute_classification_consistency_loss(shape_results)
+        
+        return ft_loss, shape_cls_loss, consistency_loss
+    
+    def _approximate_fourier_from_bbox(self, bboxes):
+        """
+        从边界框近似生成傅里叶系数（当没有精确标注时）
+        
+        Args:
+            bboxes: [num_targets, 4] 边界框 (x_center, y_center, width, height)
+            
+        Returns:
+            fourier_coeffs: [num_targets, ft_length] 近似的傅里叶系数
+        """
+        num_targets = bboxes.shape[0]
+        device = bboxes.device
+        
+        # 简单近似：将矩形边界框转换为傅里叶系数
+        # 这只是一个占位实现，实际应用中应该有更精确的转换
+        fourier_coeffs = torch.zeros(num_targets, self.ft_length, device=device)
+        
+        # a0, c0 (中心点)
+        fourier_coeffs[:, 0] = bboxes[:, 0]  # x_center
+        fourier_coeffs[:, 1] = bboxes[:, 1]  # y_center
+        
+        # 简单的矩形近似：使用前几个傅里叶系数来近似矩形
+        for i in range(min(4, self.ft_coef)):
+            # 使用宽高信息填充前几个系数
+            if i < 2:
+                fourier_coeffs[:, 2 + 4*i] = bboxes[:, 2] * 0.5  # width contribution
+                fourier_coeffs[:, 4 + 4*i] = bboxes[:, 3] * 0.5  # height contribution
+        
+        return fourier_coeffs
+    
+    def _compute_fourier_coefficient_loss(self, preds, gt_fourier, targets):
+        """计算傅里叶系数损失"""
+        if gt_fourier.numel() == 0:
+            return torch.tensor(0.0, device=preds[0].device)
+        
+        # 提取预测的傅里叶系数
+        pred_fourier_list = []
+        for pred in preds:
+            B, channels, H, W = pred.shape
+            # 假设预测格式为 [bbox + fourier_coeffs + (cls)]
+            # 傅里叶系数从第64个通道开始（16*4 bbox channels）
+            ft_start = 64  # reg_max * 4
+            ft_end = ft_start + self.ft_length
+            
+            ft_pred = pred[:, ft_start:ft_end, :, :].permute(0, 2, 3, 1).flatten(0, 2)
+            pred_fourier_list.append(ft_pred)
+        
+        # 拼接所有预测
+        all_pred_fourier = torch.cat(pred_fourier_list, dim=0)  # [total_anchors, ft_length]
+        
+        # 这里需要更复杂的匹配逻辑，暂时使用简单的L1损失
+        # 在实际实现中，需要根据正样本匹配结果来计算损失
+        if all_pred_fourier.shape[0] >= gt_fourier.shape[0]:
+            # 取前N个预测与目标匹配
+            selected_pred = all_pred_fourier[:gt_fourier.shape[0]]
+            ft_loss = self.rotation_loss(selected_pred, gt_fourier)
+        else:
+            # 如果预测少于目标，使用可用的预测
+            repeated_gt = gt_fourier[:all_pred_fourier.shape[0]]
+            ft_loss = self.rotation_loss(all_pred_fourier, repeated_gt)
+        
+        return ft_loss
+    
+    def _compute_shape_classification_loss(self, shape_results, targets):
+        """计算形状感知分类损失"""
+        if shape_results is None:
+            return torch.tensor(0.0)
+        
+        # 获取分类logits
+        fused_logits = shape_results['fused_logits']  # [B, total_anchors, nc]
+        cnn_logits = shape_results['cnn_logits']
+        shape_logits = shape_results['shape_logits']
+        
+        # 这里需要根据正样本分配来计算分类损失
+        # 简化实现：假设已经有了正样本mask
+        batch_idx, cls_targets, _ = targets
+        
+        if cls_targets.numel() == 0:
+            return torch.tensor(0.0, device=fused_logits.device)
+        
+        # 创建目标tensor
+        B, total_anchors, nc = fused_logits.shape
+        target_tensor = torch.zeros_like(fused_logits)
+        
+        # 简化的目标分配（实际应用中需要更复杂的匹配）
+        for i, cls in enumerate(cls_targets.long()):
+            if i < total_anchors and cls < nc:
+                target_tensor[0, i, cls] = 1.0  # 假设batch_size=1
+        
+        # 计算各种分类损失
+        fused_loss = self.bce_cls(fused_logits.flatten(0, 1), target_tensor.flatten(0, 1)).mean()
+        cnn_loss = self.bce_cls(cnn_logits.flatten(0, 1), target_tensor.flatten(0, 1)).mean()  
+        shape_loss = self.bce_cls(shape_logits.flatten(0, 1), target_tensor.flatten(0, 1)).mean()
+        
+        # 组合损失
+        total_cls_loss = 0.5 * fused_loss + 0.25 * cnn_loss + 0.25 * shape_loss
+        
+        return total_cls_loss
+    
+    def _compute_classification_consistency_loss(self, shape_results):
+        """计算CNN分类和形状分类的一致性损失"""
+        if shape_results is None:
+            return torch.tensor(0.0)
+        
+        cnn_logits = shape_results['cnn_logits']
+        shape_logits = shape_results['shape_logits']
+        
+        # 使用KL散度计算一致性
+        cnn_probs = torch.softmax(cnn_logits, dim=-1)
+        shape_probs = torch.softmax(shape_logits, dim=-1)
+        
+        consistency_loss = F.kl_div(
+            torch.log(cnn_probs + 1e-8), 
+            shape_probs, 
+            reduction='batchmean'
+        )
+        
+        return consistency_loss
+
+
+class FourierShapeLearningScheduler:
+    """
+    傅里叶形状学习的调度器
+    控制形状学习的权重和复杂度随训练进度变化
+    """
+    
+    def __init__(self, total_epochs=300, warmup_epochs=50, 
+                 max_ft_weight=1.0, max_shape_weight=0.5):
+        self.total_epochs = total_epochs
+        self.warmup_epochs = warmup_epochs
+        self.max_ft_weight = max_ft_weight
+        self.max_shape_weight = max_shape_weight
+        
+    def get_weights(self, epoch):
+        """获取当前epoch的权重"""
+        if epoch < self.warmup_epochs:
+            # Warmup阶段：逐渐增加形状学习权重
+            progress = epoch / self.warmup_epochs
+            ft_weight = self.max_ft_weight * progress
+            shape_weight = self.max_shape_weight * progress
+        else:
+            # 正常训练阶段：使用最大权重
+            ft_weight = self.max_ft_weight
+            shape_weight = self.max_shape_weight
+            
+        return ft_weight, shape_weight
+    
+    def should_enable_shape_learning(self, epoch):
+        """判断是否应该启用形状学习"""
+        return epoch >= 10  # 在第10个epoch后开始形状学习

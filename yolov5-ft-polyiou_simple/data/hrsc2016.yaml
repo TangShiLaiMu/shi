@@ -1,0 +1,19 @@
+path: /media/liu/088d8f6e-fca3-4aed-871f-243ad962413b/datas/HRSC2016  #4090
+#path: /media/liu/f4854541-32b0-4d00-84a6-13d3a5dd30f2/datas/HRSC2016  #4090-2
+#path: /home/user/datas/HRSC2016/patches  #4090x2 svr
+#path: /home/liu/data/home/liu/workspace/darknet/datas/HRSC2016   #zh3090
+#path: E:/datas/HRSC2016  #windows
+
+train: train_val/images 
+val: test/images  
+
+
+# Classes
+nc: 1  # number of classes
+
+names: ['ship']
+
+mask_dir: [2]
+
+val_epoch: 20
+

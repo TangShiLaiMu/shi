@@ -1,0 +1,70 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware with Dual-Head Design (YOLOv5-FT Style)
+# 
+# 架构说明：
+# ✅ 双头分离设计（Detect + FTInfer）
+# ✅ 完全模仿 YOLOv5-FT 的架构
+# ✅ 推理时两个头的输出完全独立
+# ✅ 支持 cm 归一化和 loop_loss
+
+# Parameters
+nc: 8  # number of classes
+ft_coef: 4  # number of Fourier coefficients (YOLOv5-FT default)
+lamda: 1.2  # Fourier loss weight
+d0: 2.2  # Fourier normalization parameter
+ec: 0.3  # Fourier scaling baseline
+
+scales:
+  n: [0.33, 0.25, 1024]
+  s: [0.33, 0.50, 1024]
+  m: [0.67, 0.75, 768]
+  l: [1.00, 1.00, 512]
+  x: [1.00, 1.25, 512]
+
+# YOLOv8-EdgeAware backbone (unchanged)
+backbone:
+  # Edge feature extraction
+  - [-1, 1, OptimizedGSCNN_edge, [64, 3, 2]]  # 0-P1/2  ← k=3与标准Conv一致，输出320×320
+  
+  # Standard YOLOv8 backbone
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]   # 4-P3
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6-P4
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8-P5
+  
+  # Edge feature fusion
+  - [8, 1, EdgeFusion, [1024, 128, False]]  # 9
+  
+  # SPPF
+  - [-1, 1, SPPF, [1024, 5]]  # 10
+
+# YOLOv8-EdgeAware head (Dual-Head Design)
+head:
+  - [10, 1, nn.Upsample, [None, 2, 'nearest']]  # 11
+  - [[-1, 6], 1, Concat, [1]]  # 12
+  - [-1, 3, C2f, [512]]  # 13
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 14
+  - [[-1, 4], 1, Concat, [1]]  # 15
+  - [-1, 3, C2f, [256]]  # 16 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 17
+  - [[-1, 13], 1, Concat, [1]]  # 18
+  - [-1, 3, C2f, [512]]  # 19 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 20
+  - [[-1, 10], 1, Concat, [1]]  # 21
+  - [-1, 3, C2f, [1024]]  # 22 (P5/32-large)
+
+  # 🔧 双头分离设计（YOLOv5-FT风格）
+  # 头1：标准检测头（Detect）- 输出 bbox + classes
+  - [[16, 19, 22], 1, Detect, [nc]]  # 23 Detection head
+
+  # 头2：傅里叶推理头（FTInfer）- 输出 center_offset + Fourier coefficients
+  - [[16, 19, 22], 1, FTInfer, [nc, ft_coef, lamda, d0, True, ec]]  # 24 Fourier head
+
+

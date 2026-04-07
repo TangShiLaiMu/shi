@@ -1,0 +1,120 @@
+OLO11n-Edge-Fourier summary: 478 layers, 31,037,484 parameters, 31,037,468 gradients, 409.3 GFLOPs
+
+Freezing layer 'model.27.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3005.6±485.3 MB/s, size: 123.4 KB)
+train: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 4649 images, 0 backgrounds, 0 corrupt: 100%|██████████| 4649/4649 [00:03<00:00, 1535.94it/s]
+train: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+train: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+train: Fourier: 4649 from .ft files, 0 generated from bbox
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3007.6±487.0 MB/s, size: 92.0 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 1365 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1365/1365 [00:00<00:00, 2492.44it/s]
+val: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+val: Loading Fourier coefficients (ft_coef=4)...
+val: Fourier: 1365 from .ft files, 0 generated from bbox
+Plotting labels to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5/labels.jpg... 
+optimizer: SGD(lr=0.005, momentum=0.937) with parameter groups 159 weight(decay=0.0), 187 weight(decay=0.0005), 188 bias(decay=0.0)
+Image sizes 640 train, 640 val
+Using 4 dataloader workers
+Logging results to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5
+Starting training for 250 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/291 [00:00<?, ?it/s]✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+✅ [ImprovedFourierLoss] BoundaryComplexityRouter 已初始化 (简单=2阶/10维, 复杂=4阶/18维, 阈值=0.25)
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=1.0, ft_coef_weight=1.0, n_loop=8, cm=启用
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+
+🔍 [Fourier Loss Debug - Batch 1]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([136, 18])
+   - fourier_targets non-zero: 133
+   - fg_mask.sum(): 1021
+   - fourier_xy_loss: 0.063551
+   - fourier_coef_loss: 0.025965
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 1.0
+   ⚡ Weighted Fourier Total: 0.089516
+   📊 Detection loss total: 264.745667
+   📈 Fourier / Detection ratio: 0.03%
+   - Detection loss: box=0.5981, cls=13.0937, dfl=2.8548
+/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/autograd/__init__.py:200: UserWarning: upsample_bilinear2d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /opt/conda/conda-bld/pytorch_1678402421473/work/aten/src/ATen/Context.cpp:71.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      1/250      15.4G      4.349      5.739      4.285    0.07028    0.03542     0.1057         86        640:   3%|▎         | 10/291 [00:12<05:30,  1.18s/it]
+🔍 [Fourier Loss Debug - Batch 11]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([58, 18])
+   - fourier_targets non-zero: 58
+   - fg_mask.sum(): 521
+   - fourier_xy_loss: 0.048939
+   - fourier_coef_loss: 0.028598
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 1.0
+   ⚡ Weighted Fourier Total: 0.077537
+   📊 Detection loss total: 246.367737
+   📈 Fourier / Detection ratio: 0.03%
+   - Detection loss: box=0.5234, cls=12.0012, dfl=2.8734
+      1/250      15.4G      4.361      5.755      4.298    0.06586    0.03325    0.09911         87        640:   7%|▋         | 20/291 [00:24<05:24,  1.20s/it]
+🔍 [Fourier Loss Debug - Batch 21]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([154, 18])
+   - fourier_targets non-zero: 147
+   - fg_mask.sum(): 1395
+   - fourier_xy_loss: 0.076201
+   - fourier_coef_loss: 0.040069
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 1.0
+   ⚡ Weighted Fourier Total: 0.116270
+   📊 Detection loss total: 227.485703
+   📈 Fourier / Detection ratio: 0.05%
+   - Detection loss: box=0.6491, cls=10.7508, dfl=2.8180
+      1/250      15.4G      4.374      5.692       4.28    0.06654    0.03359     0.1001         74        640:  10%|█         | 30/291 [00:37<05:19,  1.22s/it]
+🔍 [Fourier Loss Debug - Batch 31]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([79, 18])
+   - fourier_targets non-zero: 78
+   - fg_mask.sum(): 651
+   - fourier_xy_loss: 0.056822
+   - fourier_coef_loss: 0.027839
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 1.0
+   ⚡ Weighted Fourier Total: 0.084661
+   📊 Detection loss total: 236.608093
+   📈 Fourier / Detection ratio: 0.04%
+   - Detection loss: box=0.5161, cls=11.4285, dfl=2.8434
+      1/250      15.4G      4.346      5.718      4.274    0.06729    0.03408     0.1014         98        640:  14%|█▎        | 40/291 [00:49<04:50,  1.16s/it]
+🔍 [Fourier Loss Debug - Batch 41]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([91, 18])
+   - fourier_targets non-zero: 91
+   - fg_mask.sum(): 769
+   - fourier_xy_loss: 0.052058
+   - fourier_coef_loss: 0.019539
+   - ft_xy_weight: 1.0
+   - ft_coef_weight: 1.0
+   ⚡ Weighted Fourier Total: 0.071597
+   📊 Detection loss total: 254.945480
+   📈 Fourier / Detection ratio: 0.03%
+   - Detection loss: box=0.6328, cls=12.5389, dfl=2.7624
+      1/250      15.4G      4.351      5.731      4.272    0.06811    0.03515     0.1033        123        640:  17%|█▋        | 49/291 [00:59<04:40,  1.16s/it]

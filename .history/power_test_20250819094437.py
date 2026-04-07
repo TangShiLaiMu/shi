@@ -1,0 +1,208 @@
+from ultralytics import YOLO
+import sys
+#sys.path.insert(0, 'ultralytics-main')
+from ultralytics.nn.modules.network.global_state import global_state
+from pathlib import Path
+import torch
+import torch.nn.functional as F
+import os
+import traceback # 用于打印详细错误
+import contextlib
+
+# --- 回调函数 ---
+
+def preload_bboxes_after_setup(trainer):
+    """在预训练设置完成后调用，预加载所有边界框信息"""
+    print("\n--- 回调: on_pretrain_routine_end - 预加载边界框信息开始 ---")
+    label_dir = r'C:\Users\Administrator\Desktop\ultralytics-main\datasets\labels' # 标注目录
+    print(f"指定的标签目录: {label_dir}")
+    try:
+        # 尝试从 trainer.train_loader.dataset 获取 im_files
+        all_train_image_paths = None
+        if hasattr(trainer, 'train_loader') and \
+           hasattr(trainer.train_loader, 'dataset') and \
+           hasattr(trainer.train_loader.dataset, 'im_files'):
+            all_train_image_paths = trainer.train_loader.dataset.im_files
+            print(f"从 trainer.train_loader.dataset 获取到 {len(all_train_image_paths)} 个图像路径")
+            if len(all_train_image_paths) > 0:
+                print(f"图像路径样本 (前5个): {all_train_image_paths[:5]}")
+        else:
+            print("错误: 无法从 trainer.train_loader.dataset 获取 im_files 列表。请检查回调时机或 Ultralytics 版本。")
+            print(f"trainer hasattr('train_loader'): {hasattr(trainer, 'train_loader')}")
+            if hasattr(trainer, 'train_loader'):
+                 print(f"trainer.train_loader hasattr('dataset'): {hasattr(trainer.train_loader, 'dataset')}")
+                 if hasattr(trainer.train_loader, 'dataset'):
+                      print(f"trainer.train_loader.dataset hasattr('im_files'): {hasattr(trainer.train_loader.dataset, 'im_files')}")
+
+        if all_train_image_paths:
+            if not all_train_image_paths:
+                print("警告: 获取的图像路径列表为空。")
+                print("--- 预加载边界框信息结束 (失败) ---")
+                return
+
+            # 确定设备
+            device = trainer.device if hasattr(trainer, 'device') else \
+                     (torch.device("cuda:0" if torch.cuda.is_available() else "cpu"))
+            print(f"预加载使用的设备: {device}")
+            # 调用 global_state 中的预加载方法
+            global_state.load_all_bboxes(label_dir, all_train_image_paths, device=device)
+        else:
+            print("警告: 没有获取到图像路径列表，跳过预加载。")
+
+    except Exception as e:
+        print(f"在 preload_bboxes_after_setup 回调中发生错误: {e}")
+        traceback.print_exc() # 打印详细的回溯信息
+    print("--- 回调: on_pretrain_routine_end - 预加载边界框信息结束 ---")
+
+def set_current_image_id_on_batch_start(trainer):
+    """在每个训练批次开始时调用 - 设置当前图像ID和批次bboxes"""
+    try:
+        # 尝试从不同的属性获取batch信息
+        batch = None
+        batch_idx = None
+        
+        # 方法1：直接从trainer.batch获取
+        if hasattr(trainer, 'batch'):
+            if isinstance(trainer.batch, dict):
+                batch = trainer.batch
+                batch_idx = batch.get('batch_idx')
+            elif isinstance(trainer.batch, (tuple, list)) and len(trainer.batch) > 0:
+                batch = trainer.batch[0]  # 假设第一个元素包含图像信息
+                
+        # 方法2：从trainer.current_batch获取
+        if batch is None and hasattr(trainer, 'current_batch'):
+            if isinstance(trainer.current_batch, dict):
+                batch = trainer.current_batch
+                batch_idx = batch.get('batch_idx')
+                
+        # 检查数据加载器是否可用
+        im_files_ready = hasattr(trainer, 'train_loader') and \
+                        hasattr(trainer.train_loader, 'dataset') and \
+                        hasattr(trainer.train_loader.dataset, 'im_files')
+        
+        if batch is not None and im_files_ready:
+            im_files = trainer.train_loader.dataset.im_files
+            batch_bboxes_raw = batch.get('bboxes') if isinstance(batch, dict) else None
+            
+            if batch_idx is not None and len(batch_idx) > 0 and batch_bboxes_raw is not None:
+                processed_batch_bboxes = []
+                batch_im_files = []  # 新增：存储批次中的所有图像ID
+                
+                for idx in batch_idx:
+                    idx_val = idx.item() if isinstance(idx, torch.Tensor) else idx
+                    if 0 <= idx_val < len(im_files):
+                        img_path = im_files[idx_val]
+                        image_id = Path(img_path).stem
+                        batch_im_files.append(image_id)  # 新增：添加图像ID到列表
+                        preloaded_bboxes = global_state.get_bboxes_for_image(image_id)
+                        if preloaded_bboxes is not None:
+                            processed_batch_bboxes.append(preloaded_bboxes)
+                        else:
+                            processed_batch_bboxes.append(torch.zeros((0, 4), device=trainer.device))
+                
+                if processed_batch_bboxes:
+                    global_state.store_feature('current_batch_norm_bboxes', processed_batch_bboxes)
+                    global_state.store_feature('current_batch_im_files', batch_im_files)  # 新增：存储批次图像ID列表
+                    # 存储第一个图像ID
+                    first_img_idx = batch_idx[0].item() if isinstance(batch_idx[0], torch.Tensor) else batch_idx[0]
+                    if 0 <= first_img_idx < len(im_files):
+                        first_image_id = Path(im_files[first_img_idx]).stem
+                        global_state.store_feature('current_image_id', first_image_id)
+                    else:
+                        global_state.store_feature('current_image_id', None)
+                else:
+                    global_state.store_feature('current_batch_norm_bboxes', None)
+                    global_state.store_feature('current_batch_im_files', None)  # 新增：清除批次图像ID列表
+                    global_state.store_feature('current_image_id', None)
+            else:
+                global_state.store_feature('current_batch_norm_bboxes', None)
+                global_state.store_feature('current_batch_im_files', None)  # 新增：清除批次图像ID列表
+                global_state.store_feature('current_image_id', None)
+        else:
+            if not hasattr(trainer, 'batch') and not hasattr(trainer, 'current_batch'):
+                print("警告: trainer 没有 batch 或 current_batch 属性")
+            elif not im_files_ready:
+                print("警告: 训练数据加载器未就绪")
+            global_state.store_feature('current_batch_norm_bboxes', None)
+            global_state.store_feature('current_batch_im_files', None)  # 新增：清除批次图像ID列表
+            global_state.store_feature('current_image_id', None)
+            
+    except Exception as e:
+        print(f"在 set_current_image_id_on_batch_start 回调中发生错误: {e}")
+        traceback.print_exc()
+        global_state.store_feature('current_batch_norm_bboxes', None)
+        global_state.store_feature('current_batch_im_files', None)  # 新增：清除批次图像ID列表
+        global_state.store_feature('current_image_id', None)
+
+def set_masks_on_batch_start(trainer):
+    """在每个批次开始时（训练/验证）设置像素级掩膜到全局状态。
+    要求每张图一个 tensor[1,H,W]，float32，值域0/1。"""
+    try:
+        batch = getattr(trainer, 'batch', None) or getattr(trainer, 'current_batch', None)
+        if not isinstance(batch, dict) or 'img' not in batch:
+            global_state.store_feature('current_batch_masks', None)
+            return
+        imgs = batch['img']  # [B,3,H,W]
+        if not isinstance(imgs, torch.Tensor) or imgs.dim() != 4:
+            global_state.store_feature('current_batch_masks', None)
+            return
+        B, _, H, W = imgs.shape
+        # TODO: 将下面的占位逻辑替换为你真实的掩膜加载/生成逻辑
+        masks = []
+        for _ in range(B):
+            m = torch.zeros(1, H, W, dtype=torch.float32, device=imgs.device)
+            masks.append(m)
+        global_state.store_feature('current_batch_masks', masks)
+    except Exception as e:
+        print(f"[Callback] set_masks_on_batch_start error: {e}")
+        traceback.print_exc()
+        global_state.store_feature('current_batch_masks', None)
+
+
+def on_batch_end_clear(trainer):
+    """在每个批次结束后（训练/验证）清理批次相关的全局状态，避免跨批残留。"""
+    global_state.store_feature('current_batch_norm_bboxes', None)
+    global_state.store_feature('current_batch_masks', None)
+    try:
+        global_state.clear_edge_features()
+    except Exception:
+        pass
+
+
+
+# --- 主训练逻辑 ---
+if __name__ == "__main__":
+    model_path = "C:/Users/Administrator/Desktop/ultralytics-main/ultralytics/cfg/models/v8/yolov8-EdgeAware.yaml"
+    data_yaml = "C:/Users/Administrator/Desktop/ultralytics-main/datasets/safe.yaml"
+    epochs = 3
+    batch_size = 4
+
+    # 加载模型
+    model = YOLO(model_path)
+    
+    # 回调：训练/验证批次开始写入掩膜；批次结束清理
+    model.add_callback('on_train_batch_start', set_masks_on_batch_start)
+    model.add_callback('on_val_batch_start', set_masks_on_batch_start)
+    model.add_callback('on_train_batch_end', on_batch_end_clear)
+    model.add_callback('on_val_batch_end', on_batch_end_clear)
+    
+
+    # 开始训练
+    # YOLO的train方法会处理trainer和dataloader的初始化
+    try:
+        print("开始调用 model.train()...") 
+        results = model.train(
+            data=data_yaml,
+            epochs=epochs,
+            batch=batch_size,
+            device=0, 
+            workers=4,
+            lr0=0.01,
+            lrf=0.01,
+            warmup_epochs=3,
+            warmup_momentum=0.8,
+            warmup_bias_lr=0.1
+        )
+    except Exception as e:
+        print(f"训练过程中发生错误: {e}")
+        traceback.print_exc()

@@ -1,0 +1,836 @@
+lov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main# cd /root/autodl-tmp/ultralytics-main
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main# 
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main# # 重新从 v4 best.pt 开始，使用更高的 Fourier 权重
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main# python yolov11/train_edge_fourier.py \
+>   --pretrain /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v4/weights/best.pt \
+>   --name yolo11n-edge-fourier-v5b
+🚀 从 YAML 构建 v5 模型 (na=1 anchor-free + SEGate): /root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/cfg/models/11/yolo11n-Edge-Fourier.yaml
+✅ [FTInfer v5] na=1 anchor-free + SEGate，ft_coef=4，cm=[1.0, 0.5, 0.3333333432674408, 0.25]
+
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 1
+################################################################################
+[步骤0] 输入x:
+  Shape: (1, 256, 8, 8)
+  Range: [0.0000, 0.0000]
+  Mean: 0.0000, Std: 0.0000
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (1, 128, 32, 32)
+  Range: [0.4999, 0.5001]
+  Mean: 0.5000, Std: 0.0000
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 2.8287]
+  Mean: 0.4122, Std: 0.5607
+
+[步骤3] Attention计算:
+  concat输入 range: [0.0000, 2.8287]
+  attention输出 range: [0.3798, 0.6949]
+  attention mean: 0.5022
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 1.6604]
+  Mean: 0.2068, Std: 0.2839
+  裁剪后 range: [0.0000, 1.6604]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [0.0000, 1.6604]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 4.0479]
+    Mean: 0.4025, Std: 0.5885
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 4.0479]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [0.0000, 0.0000]
+  Residual mean: 0.0000, std: 0.0000
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 4.0479]  <- BN+ReLU
+  residual范围: [0.0000, 0.0000]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 100.00%
+  边缘特征占比(实际): 100.00%
+  混合后 range: [0.0000, 0.8096]
+  混合后 mean: 0.0805, std: 0.1177
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [0.0000, 0.8096]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [0.0000, 0.8096]
+  裁剪后 range: [0.0000, 0.8096]
+  裁剪率: 0.00%
+  最终输出 range: [0.0000, 0.8096] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+
+📦 迁移学习注册：将在 Trainer 构建完成后从以下路径加载权重：
+   /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v4/weights/best.pt
+数据集配置: /root/autodl-tmp/ultralytics-main/yolov11/safe.yaml
+
+🌲 [BoundaryComplexityRouter] MSDNet 风格边界复杂度路由
+   ─────────────────────────────────────────────────────
+   ├── 简单分支  ft_coef=2  →  ft_length=10维 （高频能量占比 < 25%）
+   │    └── 示例: 圆形安全帽、椭圆护目镜、规则矩形区域
+   └── 复杂分支  ft_coef=4  →  ft_length=18维 （高频能量占比 ≥ 25%）
+        └── 示例: 手套手指、背心褶皱、不规则遮挡边界
+   ─────────────────────────────────────────────────────
+   路由信号: GT 傅里叶系数高频能量占比（训练时 Oracle 路由）
+             预测系数能量占比（推理时 Self 路由，无需额外参数）
+
+New https://pypi.org/project/ultralytics/8.4.24 available 😃 Update with 'pip install -U ultralytics'
+WARNING ⚠️ 'label_smoothing' is deprecated and will be removed in in the future.
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+engine/trainer: agnostic_nms=False, amp=True, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=20, cls=0.5, conf=0.001, copy_paste=0.1, copy_paste_mode=flip, cos_lr=True, cutmix=0.0, data=/root/autodl-tmp/ultralytics-main/yolov11/safe.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=250, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.001, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.2, mode=train, model=/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/cfg/models/11/yolo11n-Edge-Fourier.yaml, momentum=0.937, mosaic=1.0, multi_scale=False, name=yolo11n-edge-fourier-v5b, nbs=64, nms=False, opset=None, optimize=False, optimizer=SGD, overlap_mask=True, patience=50, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/root/autodl-tmp/ultralytics-main/yolov11/runs/train, rect=False, resume=False, retina_masks=False, save=True, save_conf=False, save_crop=False, save_dir=/root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5b, save_frames=False, save_json=False, save_period=10, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.0, warmup_epochs=0.0, warmup_momentum=0.8, weight_decay=0.0005, workers=4, workspace=None
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1  25979013  ultralytics.nn.modules.network.model3.OptimizedGSCNN_edge[3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      6640  ultralytics.nn.modules.block.C3k2            [32, 64, 1, False, 0.25]      
+  3                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+  4                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     
+  5                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+  6                  -1  1     87040  ultralytics.nn.modules.block.C3k2            [128, 128, 1, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           
+  9                   8  1   2361472  ultralytics.nn.modules.network.edge_fusion.EdgeFusion[256, 256, 128, True]         
+ 10                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 11                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 
+ 12                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 13             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 14                  -1  1    111296  ultralytics.nn.modules.block.C3k2            [384, 128, 1, False]          
+ 15                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 16             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 17                  -1  1     32096  ultralytics.nn.modules.block.C3k2            [256, 64, 1, False]           
+ 18                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 19            [-1, 14]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 20                  -1  1     86720  ultralytics.nn.modules.block.C3k2            [192, 128, 1, False]          
+ 21                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 22            [-1, 11]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 23                  -1  1    378880  ultralytics.nn.modules.block.C3k2            [384, 256, 1, True]           
+ 24                  17  1      4224  ultralytics.nn.modules.conv.Conv             [64, 64, 1]                   
+ 25                  20  1     16640  ultralytics.nn.modules.conv.Conv             [128, 128, 1]                 
+ 26                  23  1     66048  ultralytics.nn.modules.conv.Conv             [256, 256, 1]                 
+ 27        [17, 20, 23]  1    432037  ultralytics.nn.modules.head.Detect           [7, [64, 128, 256]]           
+✅ [FTInfer v5] na=1 anchor-free + SEGate，ft_coef=4，cm=[1.0, 0.5, 0.3333333432674408, 0.25]
+ 28        [24, 25, 26]  1     19346  ultralytics.nn.modules.network.Filter.FTInfer[7, 4, [64, 128, 256], 1.2, 2.2, True, 0.1]
+YOLO11n-Edge-Fourier summary: 478 layers, 31,037,484 parameters, 31,037,468 gradients, 407.4 GFLOPs
+
+Freezing layer 'model.27.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3098.2±663.1 MB/s, size: 123.4 KB)
+train: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 4649 images, 0 backgrounds, 0 corrupt: 100%|██████████| 4649/4649 [00:03<00:00, 1469.84it/s]
+train: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+train: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+train: Fourier: 4649 from .ft files, 0 generated from bbox
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 2794.8±419.3 MB/s, size: 92.0 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/train/labels... 1365 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1365/1365 [00:00<00:00, 1489.92it/s]
+val: New cache created: /root/autodl-tmp/calibration_dataset/train/labels.cache
+val: Loading Fourier coefficients (ft_coef=4)...
+val: Fourier: 1365 from .ft files, 0 generated from bbox
+Plotting labels to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5b/labels.jpg... 
+optimizer: SGD(lr=0.001, momentum=0.937) with parameter groups 159 weight(decay=0.0), 187 weight(decay=0.0005), 188 bias(decay=0.0)
+
+✅ [pretrain callback] 权重注入完成（Trainer 重建模型后）
+   来源: /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v4/weights/best.pt
+   加载匹配: 976 / 983 个参数组
+   跳过（形状不符）: 7 个
+   新增层（随机初始化）: 12 个
+      model.28.gates.0.2.weight
+      model.28.gates.0.2.bias
+      model.28.gates.0.4.weight
+      model.28.gates.0.4.bias
+      model.28.gates.1.2.weight
+      model.28.gates.1.2.bias
+      ... 共 12 个
+   [FTInfer] ft_xy_weight=4.0, ft_coef_weight=12.0, use_router=False
+Image sizes 640 train, 640 val
+Using 4 dataloader workers
+Logging results to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/yolo11n-edge-fourier-v5b
+Starting training for 250 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss ft_xy_lossft_coef_lossft_total_loss  Instances       Size
+  0%|          | 0/291 [00:00<?, ?it/s]✅ [ImprovedFourierLoss] 梯度停止已禁用 - Fourier梯度可以优化Neck，帮助分类！
+✅ [ImprovedFourierLoss] 方案C：TAL匹配同步 - Detect和FTInfer使用相同grid位置！
+✅ [ImprovedFourierLoss] 使用[w,w,h,h]bbox归一化 - 完全模仿YOLOv5-FT的anchor缩放
+✅ [ImprovedFourierLoss] 树形路由已禁用（use_router=False），所有样本统一使用 4 阶/18 维预测
+[ImprovedFourierLoss] ft_coef=4, ft_xy_weight=4.0, ft_coef_weight=12.0, n_loop=8, cm=启用
+
+🎯 [统一匹配模式 - YOLOv5-FT风格]:
+   - Detect特征数: 3
+   - FTInfer特征数: 3
+   - 使用统一TAL匹配 ✅
+
+🔍 [Fourier Loss Debug - Batch 1]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([136, 18])
+   - fourier_targets non-zero: 133
+   - fg_mask.sum(): 1021
+   - fourier_xy_loss: 0.035452
+   - fourier_coef_loss: 0.009174
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.251899
+   📊 Detection loss total: 33.594299
+   📈 Fourier / Detection ratio: 0.75%
+   - Detection loss: box=0.1441, cls=1.3187, dfl=0.6369
+/root/miniconda3/envs/yolov8/lib/python3.8/site-packages/torch/autograd/__init__.py:200: UserWarning: upsample_bilinear2d_backward_out_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /opt/conda/conda-bld/pytorch_1678402421473/work/aten/src/ATen/Context.cpp:71.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      1/250        15G      1.138     0.7993      1.124    0.04102    0.01269     0.3163         86        640:   3%|▎         | 10/291 [00:12<05:20,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 11]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([58, 18])
+   - fourier_targets non-zero: 58
+   - fg_mask.sum(): 532
+   - fourier_xy_loss: 0.035146
+   - fourier_coef_loss: 0.016928
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.343723
+   📊 Detection loss total: 39.573730
+   📈 Fourier / Detection ratio: 0.87%
+   - Detection loss: box=0.1555, cls=1.5271, dfl=0.7908
+      1/250      15.4G      1.094     0.7615      1.103    0.04074    0.01332     0.3228         87        640:   7%|▋         | 20/291 [00:23<05:06,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 21]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([154, 18])
+   - fourier_targets non-zero: 147
+   - fg_mask.sum(): 1403
+   - fourier_xy_loss: 0.038425
+   - fourier_coef_loss: 0.010036
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.274127
+   📊 Detection loss total: 36.039890
+   📈 Fourier / Detection ratio: 0.76%
+   - Detection loss: box=0.1334, cls=1.4416, dfl=0.6774
+      1/250      15.4G       1.11     0.7736      1.116    0.04133    0.01349     0.3272         74        640:  10%|█         | 30/291 [00:34<04:54,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 31]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([79, 18])
+   - fourier_targets non-zero: 78
+   - fg_mask.sum(): 660
+   - fourier_xy_loss: 0.039692
+   - fourier_coef_loss: 0.012198
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.305147
+   📊 Detection loss total: 44.997303
+   📈 Fourier / Detection ratio: 0.68%
+   - Detection loss: box=0.1573, cls=1.8345, dfl=0.8206
+      1/250      15.4G      1.105      0.761      1.109     0.0408    0.01319     0.3215         98        640:  14%|█▎        | 40/291 [00:46<04:45,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 41]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([91, 18])
+   - fourier_targets non-zero: 91
+   - fg_mask.sum(): 775
+   - fourier_xy_loss: 0.030744
+   - fourier_coef_loss: 0.009844
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.241105
+   📊 Detection loss total: 31.968067
+   📈 Fourier / Detection ratio: 0.75%
+   - Detection loss: box=0.1341, cls=1.1992, dfl=0.6647
+      1/250      15.4G      1.094     0.7468      1.102    0.04054     0.0131     0.3194         66        640:  17%|█▋        | 50/291 [00:57<04:31,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 51]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([123, 18])
+   - fourier_targets non-zero: 116
+   - fg_mask.sum(): 1127
+   - fourier_xy_loss: 0.043828
+   - fourier_coef_loss: 0.011263
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.310469
+   📊 Detection loss total: 41.967499
+   📈 Fourier / Detection ratio: 0.74%
+   - Detection loss: box=0.1559, cls=1.6994, dfl=0.7677
+      1/250      15.4G      1.086      0.751      1.099    0.03993    0.01303      0.316         53        640:  21%|██        | 60/291 [01:08<04:22,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 61]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([163, 18])
+   - fourier_targets non-zero: 143
+   - fg_mask.sum(): 1263
+   - fourier_xy_loss: 0.047222
+   - fourier_coef_loss: 0.007829
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.282838
+   📊 Detection loss total: 38.895203
+   📈 Fourier / Detection ratio: 0.73%
+   - Detection loss: box=0.1726, cls=1.5112, dfl=0.7472
+      1/250      15.4G      1.097     0.7539      1.101    0.03989    0.01274     0.3124         72        640:  24%|██▍       | 70/291 [01:20<04:09,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 71]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([99, 18])
+   - fourier_targets non-zero: 81
+   - fg_mask.sum(): 842
+   - fourier_xy_loss: 0.049323
+   - fourier_coef_loss: 0.010359
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.321600
+   📊 Detection loss total: 43.745819
+   📈 Fourier / Detection ratio: 0.74%
+   - Detection loss: box=0.1602, cls=1.8383, dfl=0.7356
+      1/250      15.4G      1.103     0.7644      1.103    0.03991    0.01246     0.3092         82        640:  27%|██▋       | 80/291 [01:31<03:59,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 81]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([35, 18])
+   - fourier_targets non-zero: 33
+   - fg_mask.sum(): 326
+   - fourier_xy_loss: 0.047024
+   - fourier_coef_loss: 0.014275
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.359400
+   📊 Detection loss total: 42.253250
+   📈 Fourier / Detection ratio: 0.85%
+   - Detection loss: box=0.1356, cls=1.6936, dfl=0.8116
+      1/250      15.4G      1.098     0.7632      1.103    0.03977    0.01234     0.3072         84        640:  31%|███       | 90/291 [01:42<03:49,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 91]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([123, 18])
+   - fourier_targets non-zero: 97
+   - fg_mask.sum(): 1140
+   - fourier_xy_loss: 0.053286
+   - fourier_coef_loss: 0.009303
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.324776
+   📊 Detection loss total: 45.137459
+   📈 Fourier / Detection ratio: 0.72%
+   - Detection loss: box=0.1577, cls=1.8714, dfl=0.7920
+      1/250      15.4G      1.098     0.7635      1.103    0.03983    0.01222      0.306         78        640:  33%|███▎      | 96/291 [01:49<03:43,  1.15s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #100 [训练模式]
+================================================================================
+  输入shape: torch.Size([16, 3, 640, 640])
+  输入范围: min=0.0000, max=1.0000, mean=0.4602
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 100
+================================================================================
+  融合特征统计:
+    Shape: (16, 128, 80, 80)
+    Range: [0.2042, 1.0000]
+    Mean: 0.4795
+    Std: 0.1838
+    Has NaN: False
+    Has Inf: False
+    Requires grad: True
+
+  输入特征统计:
+    res1_ds range: [0.0000, 49.7500]
+    res4 range: [0.0000, 40.3750]
+    shape_feat_ds range: [0.5112, 0.7754]
+================================================================================
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=41.9375, mean=0.9766
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+      1/250      15.4G      1.097     0.7632      1.102    0.03985    0.01219     0.3057        101        640:  33%|███▎      | 97/291 [01:50<03:41,  1.14s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 101
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 6.3164]
+  Mean: 0.1584, Std: 0.4858
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1842, 1.0000]
+  Mean: 0.4792, Std: 0.1814
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 7.6641]
+  Mean: 0.3724, Std: 0.5413
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 7.6641]
+  attention输出 range: [0.1290, 0.9072]
+  attention mean: 0.4570
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 5.4603]
+  Mean: 0.1700, Std: 0.2680
+  裁剪后 range: [0.0000, 3.0000]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 6.3164]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 12.5131]
+    Mean: 0.4270, Std: 0.7455
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 6.3164]
+  Residual mean: 0.1584, std: 0.4858
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 6.3164]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 29.59%
+  边缘特征占比(实际): 30.44%
+  混合后 range: [-0.2229, 5.1908]
+  混合后 mean: 0.2121, std: 0.4211
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 5.1908]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 5.1908]
+  裁剪后 range: [-0.2229, 5.1908]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 5.1908] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      1/250      15.4G      1.096     0.7624      1.102    0.03978    0.01218     0.3053         68        640:  34%|███▎      | 98/291 [01:51<03:39,  1.14s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=100, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 100 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=5.9883, mean=0.1582, std=0.4834
+  边缘特征:               min=0.0000, max=7.4418, std=0.5370
+  edge_attention:        min=0.1032, max=0.8765, mean=0.4585
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.2646
+    → 边缘贡献比 = 54.75% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.7493
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=5.1391, mean=0.2119, std=0.4194
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（5.14 ≤ 15）
+  ✅ 输出std正常（0.4194 < 4.0）
+  ✅ 输出mean正常（0.2119接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=100, batch_size=16, 平均attention权重=0.4585
+      1/250      15.4G      1.096     0.7609      1.102    0.03964    0.01213     0.3041         81        640:  34%|███▍      | 100/291 [01:54<03:37,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 101]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([64, 18])
+   - fourier_targets non-zero: 60
+   - fg_mask.sum(): 569
+   - fourier_xy_loss: 0.036837
+   - fourier_coef_loss: 0.009266
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.258546
+   📊 Detection loss total: 44.325439
+   📈 Fourier / Detection ratio: 0.58%
+   - Detection loss: box=0.1536, cls=1.8410, dfl=0.7757
+      1/250      15.4G      1.098      0.763      1.103    0.03961    0.01185     0.3007         99        640:  38%|███▊      | 110/291 [02:05<03:23,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 111]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([84, 18])
+   - fourier_targets non-zero: 84
+   - fg_mask.sum(): 777
+   - fourier_xy_loss: 0.031934
+   - fourier_coef_loss: 0.011992
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.271641
+   📊 Detection loss total: 36.114876
+   📈 Fourier / Detection ratio: 0.75%
+   - Detection loss: box=0.1380, cls=1.3752, dfl=0.7439
+      1/250      15.4G      1.099     0.7616      1.103    0.03907    0.01161     0.2956         99        640:  41%|████      | 120/291 [02:16<03:14,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 121]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([101, 18])
+   - fourier_targets non-zero: 100
+   - fg_mask.sum(): 875
+   - fourier_xy_loss: 0.032855
+   - fourier_coef_loss: 0.009418
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.244432
+   📊 Detection loss total: 41.649334
+   📈 Fourier / Detection ratio: 0.59%
+   - Detection loss: box=0.1500, cls=1.7122, dfl=0.7408
+      1/250      15.4G      1.103      0.764      1.105    0.03872    0.01138     0.2914         63        640:  45%|████▍     | 130/291 [02:28<03:01,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 131]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([97, 18])
+   - fourier_targets non-zero: 97
+   - fg_mask.sum(): 841
+   - fourier_xy_loss: 0.028892
+   - fourier_coef_loss: 0.007846
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.209725
+   📊 Detection loss total: 34.723961
+   📈 Fourier / Detection ratio: 0.60%
+   - Detection loss: box=0.1375, cls=1.3261, dfl=0.7067
+      1/250      15.4G      1.102     0.7621      1.105    0.03842    0.01118     0.2878        132        640:  48%|████▊     | 140/291 [02:39<02:53,  1.15s/it]
+🔍 [Fourier Loss Debug - Batch 141]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([79, 18])
+   - fourier_targets non-zero: 74
+   - fg_mask.sum(): 648
+   - fourier_xy_loss: 0.040300
+   - fourier_coef_loss: 0.009689
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.277468
+   📊 Detection loss total: 39.729042
+   📈 Fourier / Detection ratio: 0.70%
+   - Detection loss: box=0.1511, cls=1.5629, dfl=0.7691
+      1/250      15.4G      1.101     0.7636      1.105    0.03806    0.01098      0.284         70        640:  52%|█████▏    | 150/291 [02:50<02:39,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 151]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([91, 18])
+   - fourier_targets non-zero: 74
+   - fg_mask.sum(): 677
+   - fourier_xy_loss: 0.035597
+   - fourier_coef_loss: 0.007830
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.236350
+   📊 Detection loss total: 34.123047
+   📈 Fourier / Detection ratio: 0.69%
+   - Detection loss: box=0.1405, cls=1.2953, dfl=0.6969
+      1/250      15.4G      1.103     0.7652      1.107    0.03786     0.0108      0.281         81        640:  55%|█████▍    | 160/291 [03:02<02:29,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 161]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([46, 18])
+   - fourier_targets non-zero: 46
+   - fg_mask.sum(): 440
+   - fourier_xy_loss: 0.027951
+   - fourier_coef_loss: 0.009830
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.229761
+   📊 Detection loss total: 45.439648
+   📈 Fourier / Detection ratio: 0.51%
+   - Detection loss: box=0.1333, cls=1.9472, dfl=0.7594
+      1/250      15.4G      1.101     0.7674      1.106    0.03753    0.01061     0.2775         68        640:  58%|█████▊    | 170/291 [03:13<02:16,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 171]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([143, 18])
+   - fourier_targets non-zero: 134
+   - fg_mask.sum(): 1161
+   - fourier_xy_loss: 0.031400
+   - fourier_coef_loss: 0.007159
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.211504
+   📊 Detection loss total: 37.248615
+   📈 Fourier / Detection ratio: 0.57%
+   - Detection loss: box=0.1551, cls=1.4706, dfl=0.7023
+      1/250      15.4G      1.104     0.7708      1.107     0.0373    0.01042     0.2742         68        640:  62%|██████▏   | 180/291 [03:24<02:06,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 181]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([99, 18])
+   - fourier_targets non-zero: 77
+   - fg_mask.sum(): 867
+   - fourier_xy_loss: 0.050862
+   - fourier_coef_loss: 0.007174
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.289533
+   📊 Detection loss total: 35.926796
+   📈 Fourier / Detection ratio: 0.81%
+   - Detection loss: box=0.1394, cls=1.4081, dfl=0.6979
+      1/250      15.4G      1.104     0.7706      1.108    0.03723    0.01024     0.2718        103        640:  65%|██████▌   | 190/291 [03:36<01:55,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 191]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([68, 18])
+   - fourier_targets non-zero: 68
+   - fg_mask.sum(): 628
+   - fourier_xy_loss: 0.027297
+   - fourier_coef_loss: 0.009561
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.223926
+   📊 Detection loss total: 35.338604
+   📈 Fourier / Detection ratio: 0.63%
+   - Detection loss: box=0.1300, cls=1.3643, dfl=0.7144
+      1/250      15.4G      1.102     0.7687      1.106    0.03704    0.01016     0.2701        104        640:  67%|██████▋   | 196/291 [03:43<01:47,  1.14s/it]
+================================================================================
+🔍 [GSCNN诊断] Forward #200 [训练模式]
+================================================================================
+  输入shape: torch.Size([16, 3, 640, 640])
+  输入范围: min=0.0000, max=1.0000, mean=0.4869
+  requires_grad: False
+
+================================================================================
+🔍 [GSCNN诊断] Batch 200
+================================================================================
+  融合特征统计:
+    Shape: (16, 128, 80, 80)
+    Range: [0.1835, 1.0000]
+    Mean: 0.4795
+    Std: 0.1815
+    Has NaN: False
+    Has Inf: False
+    Requires grad: True
+
+  输入特征统计:
+    res1_ds range: [0.0000, 47.1562]
+    res4 range: [0.0000, 46.4062]
+    shape_feat_ds range: [0.5127, 0.7729]
+================================================================================
+
+  输出shape: torch.Size([16, 16, 320, 320])
+  输出范围: min=-0.2786, max=41.8438, mean=0.9746
+  输出requires_grad: True
+  ✓ GSCNN可以接收梯度（训练模式）
+      1/250      15.4G      1.102     0.7688      1.106    0.03698    0.01015     0.2697         87        640:  68%|██████▊   | 197/291 [03:44<01:46,  1.13s/it]
+################################################################################
+# 🔍 EdgeFusion 详细诊断 - Batch 201
+################################################################################
+[步骤0] 输入x:
+  Shape: (16, 256, 20, 20)
+  Range: [-0.2786, 5.7539]
+  Mean: 0.1588, Std: 0.4866
+  Has NaN: False
+  Requires grad: True
+
+[步骤1] 原始边缘特征:
+  Shape: (16, 128, 80, 80)
+  Range: [0.1858, 1.0000]
+  Mean: 0.4797, Std: 0.1808
+  Has NaN: False
+
+[步骤2] 增强后边缘特征:
+  Range: [0.0000, 8.4881]
+  Mean: 0.3726, Std: 0.5380
+
+[步骤3] Attention计算:
+  concat输入 range: [-0.2786, 8.4881]
+  attention输出 range: [0.0928, 0.8872]
+  attention mean: 0.4639
+
+[步骤4] 加权边缘特征（裁剪前）:
+  Range: [0.0000, 5.8720]
+  Mean: 0.1740, Std: 0.2749
+  裁剪后 range: [0.0000, 3.0000]
+  裁剪率: 0.00%
+
+[步骤5] Fusion输入:
+  Range: [-0.2786, 5.7539]
+  Fusion输出（BN+ReLU，移除Sigmoid）:
+    Range: [0.0000, 11.9737]
+    Mean: 0.4265, Std: 0.7468
+  Fusion输出（裁剪后）:
+    Range: [0.0000, 10.0000]
+    裁剪率: 0.00%
+
+[步骤6] 残差处理（Identity恒等映射）:
+  Residual = 原始输入x（真正的残差连接）
+  Residual range: [-0.2786, 5.7539]
+  Residual mean: 0.1588, std: 0.4866
+
+[步骤7] 最终混合 (0.2*fused + 0.8*residual):
+  fused范围: [0.0000, 10.0000]  <- BN+ReLU
+  residual范围: [-0.2786, 5.7539]  <- 原始输入x（真正残差）
+  边缘贡献比(理论): 29.58%
+  边缘特征占比(实际): 30.86%
+  混合后 range: [-0.2229, 4.6016]
+  混合后 mean: 0.2123, std: 0.4217
+
+[步骤7.5] 真正残差连接架构:
+  混合后 range: [-0.2229, 4.6016]
+  预期性能: mAP >0.50 (基线0.68 × 0.8 = 0.54)
+
+[步骤8] 最终保护性裁剪（移除Sigmoid）:
+  裁剪前 range: [-0.2229, 4.6016]
+  裁剪后 range: [-0.2229, 4.6016]
+  裁剪率: 0.00%
+  最终输出 range: [-0.2229, 4.6016] (预期[-10, 10])
+  最终裁剪率: 0.00%
+################################################################################
+
+      1/250      15.4G      1.103     0.7687      1.107    0.03696    0.01014     0.2695         96        640:  68%|██████▊   | 198/291 [03:45<01:44,  1.13s/it]✓ [OptimizedGSCNN_edge] 纯边缘特征已生成 [训练] batch=200, batch_size=16, shape=(128, 80, 80)
+
+================================================================================
+🔍 [EdgeFusion诊断] Batch 200 [训练] 🛡️ 保守修复: 适度裁剪+平衡残差
+================================================================================
+  输入x:                 min=-0.2786, max=7.2812, mean=0.1583, std=0.4839
+  边缘特征:               min=0.0000, max=7.3828, std=0.5345
+  edge_attention:        min=0.1257, max=0.8813, mean=0.4629
+  weighted_edge(裁剪后): min=0.0000, max=3.0000, std=0.2651
+    → 边缘贡献比 = 54.78% （目标>10%）
+    → weighted_edge裁剪率: 0.00% 被裁剪到[-6, 6]
+  fused(裁剪后):         min=0.0000, max=10.0000, std=0.7443
+    → fused裁剪率: 0.00% 被裁剪到[-12, 12]
+  output(最终输出):       min=-0.2229, max=5.9095, mean=0.2120, std=0.4192
+    → 最终裁剪率: 0.00% 的值被裁剪到[-15, 15]
+  ✅ 输出max在安全范围（5.91 ≤ 15）
+  ✅ 输出std正常（0.4192 < 4.0）
+  ✅ 输出mean正常（0.2120接近0）
+================================================================================
+
+✓ [EdgeFusion] 边缘融合成功 [训练] batch=200, batch_size=16, 平均attention权重=0.4629
+      1/250      15.4G      1.102     0.7687      1.107    0.03688     0.0101     0.2687         95        640:  69%|██████▊   | 200/291 [03:47<01:43,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 201]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([99, 18])
+   - fourier_targets non-zero: 94
+   - fg_mask.sum(): 779
+   - fourier_xy_loss: 0.029734
+   - fourier_coef_loss: 0.006849
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.201117
+   📊 Detection loss total: 34.367401
+   📈 Fourier / Detection ratio: 0.59%
+   - Detection loss: box=0.1450, cls=1.3061, dfl=0.6968
+      1/250      15.4G      1.103     0.7679      1.106    0.03665   0.009946      0.266        134        640:  72%|███████▏  | 210/291 [03:58<01:30,  1.12s/it]
+🔍 [Fourier Loss Debug - Batch 211]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([118, 18])
+   - fourier_targets non-zero: 107
+   - fg_mask.sum(): 991
+   - fourier_xy_loss: 0.035423
+   - fourier_coef_loss: 0.006416
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.218685
+   📊 Detection loss total: 39.730038
+   📈 Fourier / Detection ratio: 0.55%
+   - Detection loss: box=0.1567, cls=1.6014, dfl=0.7251
+      1/250      15.4G      1.103     0.7688      1.106    0.03649    0.00979     0.2634         43        640:  76%|███████▌  | 220/291 [04:10<01:20,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 221]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([88, 18])
+   - fourier_targets non-zero: 88
+   - fg_mask.sum(): 763
+   - fourier_xy_loss: 0.028332
+   - fourier_coef_loss: 0.007446
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.202684
+   📊 Detection loss total: 33.139496
+   📈 Fourier / Detection ratio: 0.61%
+   - Detection loss: box=0.1346, cls=1.1920, dfl=0.7446
+      1/250      15.4G      1.103       0.77      1.107    0.03626   0.009631     0.2606         75        640:  79%|███████▉  | 230/291 [04:21<01:10,  1.15s/it]
+🔍 [Fourier Loss Debug - Batch 231]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([95, 18])
+   - fourier_targets non-zero: 91
+   - fg_mask.sum(): 822
+   - fourier_xy_loss: 0.029847
+   - fourier_coef_loss: 0.005574
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.186272
+   📊 Detection loss total: 43.340996
+   📈 Fourier / Detection ratio: 0.43%
+   - Detection loss: box=0.1593, cls=1.8397, dfl=0.7098
+      1/250      15.4G      1.103     0.7699      1.107    0.03603     0.0095     0.2581         87        640:  82%|████████▏ | 240/291 [04:33<00:57,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 241]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([88, 18])
+   - fourier_targets non-zero: 88
+   - fg_mask.sum(): 823
+   - fourier_xy_loss: 0.025571
+   - fourier_coef_loss: 0.005893
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.173004
+   📊 Detection loss total: 37.821114
+   📈 Fourier / Detection ratio: 0.46%
+   - Detection loss: box=0.1501, cls=1.4626, dfl=0.7510
+      1/250      15.4G      1.104     0.7709      1.107    0.03586   0.009371     0.2559         69        640:  86%|████████▌ | 250/291 [04:44<00:46,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 251]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([91, 18])
+   - fourier_targets non-zero: 80
+   - fg_mask.sum(): 729
+   - fourier_xy_loss: 0.036433
+   - fourier_coef_loss: 0.006566
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.224520
+   📊 Detection loss total: 46.606949
+   📈 Fourier / Detection ratio: 0.48%
+   - Detection loss: box=0.1764, cls=1.9050, dfl=0.8316
+      1/250      15.4G      1.105     0.7717      1.108    0.03565   0.009237     0.2535         68        640:  89%|████████▉ | 260/291 [04:55<00:35,  1.14s/it]
+🔍 [Fourier Loss Debug - Batch 261]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([122, 18])
+   - fourier_targets non-zero: 104
+   - fg_mask.sum(): 1117
+   - fourier_xy_loss: 0.044784
+   - fourier_coef_loss: 0.005573
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.246010
+   📊 Detection loss total: 41.497902
+   📈 Fourier / Detection ratio: 0.59%
+   - Detection loss: box=0.1501, cls=1.7120, dfl=0.7316
+      1/250      15.4G      1.104     0.7715      1.108    0.03546   0.009118     0.2513         61        640:  93%|█████████▎| 270/291 [05:06<00:23,  1.13s/it]
+🔍 [Fourier Loss Debug - Batch 271]:
+   - has_fourier: True
+   - 'fourier_targets' in batch: True
+   - fourier_targets.shape: torch.Size([101, 18])
+   - fourier_targets non-zero: 98
+   - fg_mask.sum(): 879
+   - fourier_xy_loss: 0.030648
+   - fourier_coef_loss: 0.005273
+   - ft_xy_weight: 4.0
+   - ft_coef_weight: 12.0
+   ⚡ Weighted Fourier Total: 0.185870
+   📊 Detection loss total: 43.581703
+   📈 Fourier / Detection ratio: 0.43%

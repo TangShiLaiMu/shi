@@ -1,0 +1,69 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8 PPE (Personal Protective Equipment) Detection Model
+# 针对个人防护用品检测的自适应配置
+
+# Parameters  
+nc: 5  # number of classes [safety_helmet, safety_vest, gloves, goggles, protective_clothing]
+ft_coef: 3  # 傅里叶系数项数 (较少项数适合PPE)
+lamda: 0.8  # 较小的约束参数
+d0: 1.5    # 适合小目标的参数
+ec: 0.2    # 边缘系数
+
+# PPE-specific parameters
+enable_shape_learning: true
+shape_weight: 0.3        # 较低权重，因为大部分PPE形状相对简单
+ft_coef_weight: 0.8      # 主要用于手套等复杂形状
+shape_cls_weight: 0.4    # 中等权重用于形状分类
+rotation_loops: 4        # PPE旋转角度相对有限
+edge_ch: 64              # 较小的边缘通道数
+
+# 小目标优化
+scales: # model compound scaling constants
+  # [depth, width, max_channels]  
+  n: [0.33, 0.25, 1024] # 轻量化版本适合实时检测
+  s: [0.33, 0.50, 1024] # 标准版本
+  m: [0.67, 0.75, 768]  # 高精度版本
+
+# YOLOv8 backbone with P2 support for small objects
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]]  # 0-P1/2
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4  
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, OptimizedGSCNN_edge, [256, 3, 2]]  # 3-P3/8 (边缘增强)
+  - [-1, 6, C2f, [256, True]]   # 4
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8
+  - [-1, 1, SPPF, [1024, 5]]    # 9
+
+# PPE-optimized head with P2 support
+head:
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 6], 1, Concat, [1]]  # cat backbone P4
+  - [-1, 3, C2f, [512]]  # 12
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]
+  - [[-1, 4], 1, EdgeFusion, [256, 64]]  # P3层融合边缘特征
+  - [-1, 3, C2f, [256]]  # 15 (P3/8-small)
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  
+  - [[-1, 2], 1, Concat, [1]]  # cat backbone P2
+  - [-1, 3, C2f, [128]]  # 18 (P2/4-xsmall) 用于小PPE
+
+  - [-1, 1, Conv, [128, 3, 2]]
+  - [[-1, 15], 1, Concat, [1]]  # cat head P3
+  - [-1, 3, C2f, [256]]  # 21 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [[-1, 12], 1, Concat, [1]]  # cat head P4  
+  - [-1, 3, C2f, [512]]  # 24 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [[-1, 9], 1, Concat, [1]]  # cat head P5
+  - [-1, 3, C2f, [1024]]  # 27 (P5/32-large)
+
+  # 自适应检测头：根据PPE复杂度选择检测方式
+  - [[18, 21, 24, 27], 1, EdgeAwareFTDetect, [5, 3, 0.2, 64]] # PPE-adaptive detection
+

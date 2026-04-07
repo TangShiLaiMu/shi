@@ -1,0 +1,46 @@
+# 特征可视化配置文件
+# Feature Visualization Configuration
+
+# 基础设置
+visualization:
+  enabled: true                     # 是否启用可视化 (true/false)
+  save_dir: "feature_viz_output"    # 保存目录
+  save_every_n_steps: 5            # 每N步保存一次
+  max_channels: 16                 # 最大显示通道数
+  batch_idx: 0                     # 要可视化的batch索引
+  async_save: true                 # 是否异步保存
+
+# 模块选择 - 控制哪些模块进行可视化
+modules:
+  fourier_fitting: true            # 傅里叶拟合层特征
+  edge_fusion: true                # 边缘融合特征  
+  sobel_attention: true            # Sobel注意力特征
+  backbone_features: false         # 骨干网络特征
+
+# 训练时的可视化设置
+training:
+  enabled: false                   # 训练时是否启用
+  save_every_n_steps: 50          # 训练时保存频率（较低）
+  modules:
+    fourier_fitting: true
+    edge_fusion: true
+    sobel_attention: false         # 训练时关闭计算密集的模块
+    backbone_features: false
+
+# 推理时的可视化设置  
+inference:
+  enabled: true                    # 推理时是否启用
+  save_every_n_steps: 1           # 推理时每步都保存
+  modules:
+    fourier_fitting: true
+    edge_fusion: true
+    sobel_attention: true
+    backbone_features: true
+
+# 高级设置
+advanced:
+  figure_dpi: 100                  # 图片DPI
+  colormap: "viridis"              # 颜色映射
+  show_titles: true                # 是否显示标题
+  save_format: "png"               # 保存格式
+

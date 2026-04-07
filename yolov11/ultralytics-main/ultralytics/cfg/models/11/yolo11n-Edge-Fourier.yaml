@@ -1,0 +1,82 @@
+# YOLO11n + EdgeFusion + FTInfer（边缘增强 + 傅里叶轮廓双头）
+#
+# 基础架构：官方 YOLO11n（C3k2 + C2PSA + SPPF）
+#
+
+# 融合策略：
+#   ① 层0：OptimizedGSCNN_edge 替代 Conv[64,3,2]，提取边缘到 global_state
+#   ② 层9：EdgeFusion，将边缘特征融合到 P5
+#   ③ SPPF(层10) + C2PSA(层11) 保持 YOLO11n 注意力机制
+#   ④ Head 使用 C3k2，与官方 YOLO11n 完全一致
+#   ⑤ 特征分离（3 个 1x1 Conv）+ 双头（Detect + FTInfer）
+#
+# 层编号（共 29 层：backbone 0-11，neck 12-23，分离 24-26，头 27-28）
+#   backbone: 0(GSCNN) 1(Conv) 2(C3k2) 3(Conv) 4(C3k2/P3)
+#             5(Conv)  6(C3k2/P4) 7(Conv) 8(C3k2/P5)
+#             9(EdgeFusion) 10(SPPF) 11(C2PSA)
+#   neck:     12(Up) 13(Cat) 14(C3k2)
+#             15(Up) 16(Cat) 17(C3k2/P3-共享)
+#             18(Conv) 19(Cat) 20(C3k2/P4-共享)
+#             21(Conv) 22(Cat) 23(C3k2/P5-共享)
+#   分离:     24(P3-FT) 25(P4-FT) 26(P5-FT)
+#   双头:     27(Detect) 28(FTInfer)
+
+# ===== 基础参数 =====
+nc: 7       # 类别数（与 safe.yaml 一致：7类PPE，已删除 NO-Safety Vest）
+ft_num: 4   # 傅里叶系数阶数（复杂分支4阶=18维，简单分支2阶=10维由路由截断；与现有.ft文件对齐）
+
+lamda: 1.2  # FTInfer 内部频率滤波器参数
+d0: 2.2
+ec: 0.1
+
+scales:
+  n: [0.50, 0.25, 1024]   # YOLO11n
+  s: [0.50, 0.50, 1024]
+  m: [0.50, 1.00,  512]
+  l: [1.00, 1.00,  512]
+  x: [1.00, 1.50,  512]
+
+# ===== Backbone =====
+backbone:
+  # 层0：OptimizedGSCNN_edge 替代标准 Conv[64,3,2]，P1/2
+  - [-1, 1, OptimizedGSCNN_edge, [64, 3, 2]]    # 0-P1/2
+  - [-1, 1, Conv, [128, 3, 2]]                   # 1-P2/4
+  - [-1, 2, C3k2, [256, False, 0.25]]            # 2
+  - [-1, 1, Conv, [256, 3, 2]]                   # 3-P3/8
+  - [-1, 2, C3k2, [512, False, 0.25]]            # 4  P3特征 ← neck引用
+  - [-1, 1, Conv, [512, 3, 2]]                   # 5-P4/16
+  - [-1, 2, C3k2, [512, True]]                   # 6  P4特征 ← neck引用
+  - [-1, 1, Conv, [1024, 3, 2]]                  # 7-P5/32
+  - [-1, 2, C3k2, [1024, True]]                  # 8  P5原始特征
+  # EdgeFusion：将 global_state 边缘融合进 P5（from=8 指定输入）
+  - [8,  1, EdgeFusion, [1024, 128, True]]        # 9  EdgeFusion(P5+边缘)
+  - [-1, 1, SPPF, [1024, 5]]                     # 10 SPPF
+  - [-1, 2, C2PSA, [1024]]                       # 11 C2PSA（YOLO11n注意力）
+
+# ===== Head =====
+head:
+  # ---------- FPN Neck（上采样 + C3k2）----------
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 12
+  - [[-1, 6], 1, Concat, [1]]                    # 13  cat P4(层6)
+  - [-1, 2, C3k2, [512, False]]                  # 14  head P4 ← 层19引用
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]   # 15
+  - [[-1, 4], 1, Concat, [1]]                    # 16  cat P3(层4)
+  - [-1, 2, C3k2, [256, False]]                  # 17  P3/8-small 共享特征
+
+  - [-1, 1, Conv, [256, 3, 2]]                   # 18
+  - [[-1, 14], 1, Concat, [1]]                   # 19  cat head P4(层14)
+  - [-1, 2, C3k2, [512, False]]                  # 20  P4/16-medium 共享特征
+
+  - [-1, 1, Conv, [512, 3, 2]]                   # 21
+  - [[-1, 11], 1, Concat, [1]]                   # 22  cat head P5(C2PSA=层11)
+  - [-1, 2, C3k2, [1024, True]]                  # 23  P5/32-large 共享特征
+
+  # ---------- 特征分离（FTInfer 专用，避免梯度干扰 Detect）----------
+  - [17, 1, Conv, [256, 1]]                      # 24  P3-FT
+  - [20, 1, Conv, [512, 1]]                      # 25  P4-FT
+  - [23, 1, Conv, [1024, 1]]                     # 26  P5-FT
+
+  # ---------- 双头输出 ----------
+  - [[17, 20, 23], 1, Detect, [nc]]              # 27  标准检测头
+  - [[24, 25, 26], 1, FTInfer, [nc, ft_num]]     # 28  傅里叶轮廓头

@@ -1,0 +1,122 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLOv8-EdgeAware with Fourier Transform for Rotated Object Detection
+# Based on yolov5-ft-polyiou_simple architecture
+
+# Parameters
+nc: 14  # number of classes (will be overridden by dataset) 
+ft_coef: 4  # Fourier coefficient terms (groups of 4 coefficients)
+lamda: 1.0  # Fourier constraint parameter  
+d0: 2.0  # Fourier constraint parameter
+ec: 0.3  # Fourier coefficient scaling factor
+
+# 特征可视化配置
+feature_visualization:
+  enabled: true                      # 启用特征可视化
+  save_dir: "feature_viz_output"     # 保存目录
+  save_every_n_steps: 10             # 每N步保存一次
+  max_channels: 16                   # 最大显示通道数
+  batch_idx: 0                      # 要可视化的batch索引
+  async_save: true                   # 异步保存
+  
+  # 模块选择 - 控制哪些模块进行可视化
+  modules:
+    fourier_fitting: true            # 傅里叶拟合层特征
+    edge_fusion: true                # 边缘融合特征  
+    sobel_attention: true            # Sobel注意力特征
+    backbone_features: true          # 骨干网络特征
+    ft_infer: true                   # 傅里叶推理头特征
+    
+  # 训练和推理模式配置
+  training:
+    enabled: true                    # 训练时启用可视化
+    save_every_n_steps: 50          # 训练时保存频率（较低）
+  inference:
+    enabled: true                    # 推理时启用可视化
+    save_every_n_steps: 5           # 推理时保存频率
+
+scales:
+  n: [0.33, 0.25, 1024]  # YOLOv8n summary: 225 layers,  3157200 parameters,  3157184 gradients,   8.9 GFLOPs
+  s: [0.33, 0.50, 1024]  # YOLOv8s summary: 225 layers, 11166560 parameters, 11166544 gradients,  28.8 GFLOPs
+  m: [0.67, 0.75, 768]   # YOLOv8m summary: 295 layers, 25902640 parameters, 25902624 gradients,  79.3 GFLOPs
+  l: [1.00, 1.00, 512]   # YOLOv8l summary: 365 layers, 43691520 parameters, 43691504 gradients, 165.7 GFLOPs
+  x: [1.00, 1.25, 512]
+
+# YOLOv8 EdgeAware + FT backbone architecture
+backbone:
+  # 基础特征提取 + 边缘感知
+  - [-1, 1, OptimizedGSCNN_edge, [64, 6, 2]]  # 0-P1/2 边缘特征提取
+  - [-1, 1, Conv, [128, 3, 2]]  # 1-P2/4
+  - [-1, 3, C2f, [128, True]]   # 2
+  - [-1, 1, Conv, [256, 3, 2]]  # 3-P3/8
+  - [-1, 6, C2f, [256, True]]   # 4-P3特征
+  - [-1, 1, Conv, [512, 3, 2]]  # 5-P4/16
+  - [-1, 6, C2f, [512, True]]   # 6-P4特征
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 3, C2f, [1024, True]]  # 8-P5特征
+  
+  # 傅里叶级数拟合分支 - 多尺度特征处理
+  - [[4, 6, 8], 1, FourierFittingLayer, [4, 1.0, 2.0, 0.3]] # 9-傅里叶级数拟合层 [ft_coef, lamda, d0, ec]
+  
+  # 边缘特征融合分支（在傅里叶处理后进行）
+  - [8, 1, EdgeFusion, [1024, 128, False]] # 10-边缘特征融合，输入来自P5特征（层8）
+  - [-1, 1, SPPF, [1024, 5]]  # 11-空间金字塔池化
+
+# YOLOv8 三重检测头架构 - 标准检测 + 傅里叶检测 + FT推理
+head:
+  # 标准YOLO检测分支（使用EdgeFusion的输出）
+  - [11, 1, nn.Upsample, [None, 2, 'nearest']]  # 12-从SPPF上采样（层11）
+  - [[-1, 6], 1, Concat, [1]]  # 13-cat backbone P4 (引用第6层 C2f)
+  - [-1, 3, C2f, [512]]  # 14-P4检测特征
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 15-继续上采样
+  - [[-1, 4], 1, Concat, [1]]  # 16-cat backbone P3 (引用第4层 C2f)
+  - [-1, 3, C2f, [256]]  # 17-P3检测特征 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 18-下采样
+  - [[-1, 14], 1, Concat, [1]]  # 19-cat head P4
+  - [-1, 3, C2f, [512]]  # 20-P4检测特征 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 21-下采样
+  - [[-1, 11], 1, Concat, [1]] # 22-cat head P5 (引用第11层 SPPF)
+  - [-1, 3, C2f, [1024]]  # 23-P5检测特征 (P5/32-large)
+
+  # 傅里叶检测分支（第二条路径，用于傅里叶系数预测）
+  - [11, 1, nn.Upsample, [None, 2, 'nearest']]  # 24-从SPPF上采样（层11）
+  - [[-1, 6], 1, Concat, [1]]  # 25-cat backbone P4 (引用第6层 C2f) 
+  - [-1, 3, C2f, [512]]  # 26-P4傅里叶特征
+
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 27-继续上采样
+  - [[-1, 4], 1, Concat, [1]]  # 28-cat backbone P3 (引用第4层 C2f)
+  - [-1, 3, C2f, [256]]  # 29-P3傅里叶特征 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 30-下采样
+  - [[-1, 26], 1, Concat, [1]]  # 31-cat fourier P4
+  - [-1, 3, C2f, [512]]  # 32-P4傅里叶特征 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 33-下采样
+  - [[-1, 11], 1, Concat, [1]] # 34-cat head P5 (引用第11层 SPPF)
+  - [-1, 3, C2f, [1024]]  # 35-P5傅里叶特征 (P5/32-large)
+
+  # FT推理分支（第三条路径，专门用于旋转边界框推理）
+  - [11, 1, Conv, [512, 1, 1]]  # 36-降维
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 37
+  - [[-1, 6], 1, Concat, [1]]   # 38-cat P4
+  - [-1, 3, C2f, [512, False]]  # 39
+
+  - [-1, 1, Conv, [256, 1, 1]]  # 40-降维
+  - [-1, 1, nn.Upsample, [None, 2, 'nearest']]  # 41
+  - [[-1, 4], 1, Concat, [1]]   # 42-cat P3
+  - [-1, 3, C2f, [256, False]]  # 43-P3 FT特征
+
+  - [-1, 1, Conv, [256, 3, 2]]  # 44
+  - [[-1, 36], 1, Concat, [1]]  # 45-cat P4
+  - [-1, 3, C2f, [512, False]]  # 46-P4 FT特征
+
+  - [-1, 1, Conv, [512, 3, 2]]  # 47
+  - [[-1, 36], 1, Concat, [1]]  # 48-cat P5
+  - [-1, 3, C2f, [1024, False]] # 49-P5 FT特征
+
+  # 三重检测头输出
+  - [[17, 20, 23], 1, Detect, [nc]]  # 50-标准YOLO检测头 [nc]
+  - [[29, 32, 35], 1, FourierDetect, [nc, 4, 1.0, 2.0, 0.3]]  # 51-傅里叶检测头 [nc, ft_coef, lamda, d0, ec] 
+  - [[43, 46, 49], 1, FTInfer, [4, 1.0, 2.0, 0.3]]  # 52-FT推理头 [ft_coef, lamda, d0, ec]

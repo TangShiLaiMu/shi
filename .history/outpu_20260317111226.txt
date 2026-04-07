@@ -1,0 +1,447 @@
+(yolov8) root@autodl-container-80fd47b723-03f8270a:~/autodl-tmp/ultralytics-main/yolov11# python train_dinov2_yolo11.py
+WARNING ⚠️ no model scale passed. Assuming scale='n'.
+Using cache found in /root/.cache/torch/hub/facebookresearch_dinov2_main
+/root/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/root/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:34: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/root/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+数据集:  /root/autodl-tmp/ultralytics-main/yolov11/safe.yaml
+骨干:    DINOv2-ViT-S/14 (torch.hub, 权重冻结)
+New https://pypi.org/project/ultralytics/8.4.23 available 😃 Update with 'pip install -U ultralytics'
+Ultralytics 8.3.143 🚀 Python-3.8.20 torch-2.0.0 CUDA:0 (NVIDIA GeForce RTX 4090 D, 24092MiB)
+engine/trainer: agnostic_nms=False, amp=True, augment=False, auto_augment=randaugment, batch=8, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=20, cls=0.5, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=/root/autodl-tmp/ultralytics-main/yolov11/safe.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=150, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=630, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.1, mode=train, model=/root/autodl-tmp/ultralytics-main/yolov11/ultralytics-main/ultralytics/cfg/models/11/yolo11-dinov2.yaml, momentum=0.937, mosaic=1.0, multi_scale=False, name=dinov2-vits14-yolo112, nbs=64, nms=False, opset=None, optimize=False, optimizer=AdamW, overlap_mask=True, patience=30, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/root/autodl-tmp/ultralytics-main/yolov11/runs/train, rect=False, resume=False, retina_masks=False, save=True, save_conf=False, save_crop=False, save_dir=/root/autodl-tmp/ultralytics-main/yolov11/runs/train/dinov2-vits14-yolo112, save_frames=False, save_json=False, save_period=10, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3, warmup_momentum=0.8, weight_decay=0.0001, workers=4, workspace=None
+Overriding model.yaml nc=80 with nc=8
+WARNING ⚠️ no model scale passed. Assuming scale='n'.
+
+                   from  n    params  module                                       arguments                     
+Using cache found in /root/.cache/torch/hub/facebookresearch_dinov2_main
+  0                  -1  1  25006656  ultralytics.nn.modules.block.DINOv2Backbone  ['dinov2_vits14']             
+  1                   0  1         0  ultralytics.nn.modules.block.FeatureSelect   [0]                           
+  2                   0  1         0  ultralytics.nn.modules.block.FeatureSelect   [1]                           
+  3                   0  1         0  ultralytics.nn.modules.block.FeatureSelect   [2]                           
+  4                   3  1    689408  ultralytics.nn.modules.block.SPPF            [768, 256, 5]                 
+  5                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+  6             [-1, 2]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+  7                  -1  2     76352  ultralytics.nn.modules.block.C3k2            [640, 128, 2, False, 0.25]    
+  8                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+  9             [-1, 1]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 10                  -1  2     19232  ultralytics.nn.modules.block.C3k2            [320, 64, 2, False, 0.25]     
+ 11                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 12             [-1, 7]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 13                  -1  2     47680  ultralytics.nn.modules.block.C3k2            [192, 128, 2, False, 0.25]    
+ 14                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 15             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 16                  -1  2    592896  ultralytics.nn.modules.block.C3k2            [384, 256, 2, True]           
+ 17                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 
+ 18        [10, 13, 17]  1    432232  ultralytics.nn.modules.head.Detect           [8, [64, 128, 256]]           
+YOLO11-dinov2 summary: 310 layers, 27,298,888 parameters, 5,242,296 gradients
+
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.cls_token'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.pos_embed'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.mask_token'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.patch_embed.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.patch_embed.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.0.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.1.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.2.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.3.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.4.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.5.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.6.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.7.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.8.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.9.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.10.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.norm1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.norm1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.attn.qkv.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.attn.qkv.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.attn.proj.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.attn.proj.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.ls1.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.norm2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.norm2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.mlp.fc1.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.mlp.fc1.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.mlp.fc2.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.mlp.fc2.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.blocks.11.ls2.gamma'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.norm.weight'. See ultralytics.engine.trainer for customization of frozen layers.
+WARNING ⚠️ setting 'requires_grad=True' for frozen layer 'model.0.dino.norm.bias'. See ultralytics.engine.trainer for customization of frozen layers.
+Freezing layer 'model.18.dfl.conv.weight'
+AMP: running Automatic Mixed Precision (AMP) checks...
+AMP: checks passed ✅
+WARNING ⚠️ imgsz=[630] must be multiple of max stride 32, updating to [640]
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3152.8±746.6 MB/s, size: 126.0 KB)
+train: Scanning /root/autodl-tmp/calibration_dataset/train/labels.cache... 4829 images, 0 backgrounds, 0 corrupt: 100%|██████████| 4829/4829 [00:00<?, ?it/s]
+train: Loading Fourier coefficients (ft_coef=4)...
+  ✅ 从.ft文件加载真实轮廓数据（第1次）
+      文件: -1096-_png_jpg.rf.c9ac63fa8384fa6b963030b1aad41346.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第2次）
+      文件: -1136-_png_jpg.rf.c109f59177257dbccd5d32564627cd7f.ft
+      维度: 18 (ft_coef=4)
+  ✅ 从.ft文件加载真实轮廓数据（第3次）
+      文件: -1169-_png_jpg.rf.564561fe11a9345399f74785281d897e.ft
+      维度: 18 (ft_coef=4)
+train: Fourier: 4829 from .ft files, 0 generated from bbox
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 3000.3±1098.9 MB/s, size: 111.3 KB)
+val: Scanning /root/autodl-tmp/calibration_dataset/valid/labels.cache... 1185 images, 0 backgrounds, 0 corrupt: 100%|██████████| 1185/1185 [00:00<?, ?it/s]
+val: Loading Fourier coefficients (ft_coef=4)...
+val: Fourier: 1185 from .ft files, 0 generated from bbox
+Plotting labels to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/dinov2-vits14-yolo112/labels.jpg... 
+optimizer: AdamW(lr=0.01, momentum=0.937) with parameter groups 88 weight(decay=0.0), 148 weight(decay=0.0001), 145 bias(decay=0.0)
+Image sizes 640 train, 640 val
+Using 4 dataloader workers
+Logging results to /root/autodl-tmp/ultralytics-main/yolov11/runs/train/dinov2-vits14-yolo112
+Starting training for 150 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+  0%|          | 0/604 [00:00<?, ?it/s]/root/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:75: UserWarning: Memory Efficient attention is a non-deterministic algorithm. To explicitly disable Memory Efficient attention call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /opt/conda/conda-bld/pytorch_1678402421473/work/aten/src/ATen/native/transformers/cuda/sdp_utils.h:402.)
+  x = nn.functional.scaled_dot_product_attention(
+      1/150      1.29G       2.73       2.57      2.371         18        640: 100%|██████████| 604/604 [00:44<00:00, 13.72it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:06<00:00, 12.07it/s]
+                   all       1185       4186      0.141     0.0523     0.0061    0.00146
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      2/150       1.3G      2.193      1.925      1.917         35        640: 100%|██████████| 604/604 [00:38<00:00, 15.58it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.05it/s]
+                   all       1185       4186      0.151      0.049    0.00981    0.00232
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      3/150       1.3G      2.045      1.786      1.817         26        640: 100%|██████████| 604/604 [00:37<00:00, 16.10it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.15it/s]
+                   all       1185       4186      0.146     0.0443    0.00858    0.00209
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      4/150       1.3G      1.983      1.685      1.755         43        640: 100%|██████████| 604/604 [00:36<00:00, 16.55it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.26it/s]
+                   all       1185       4186     0.0281     0.0484    0.00924     0.0022
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      5/150       1.3G      1.916      1.575      1.694         28        640: 100%|██████████| 604/604 [00:36<00:00, 16.41it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.11it/s]
+                   all       1185       4186       0.15     0.0559    0.00936    0.00215
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      6/150       1.3G      1.881      1.528      1.662         25        640: 100%|██████████| 604/604 [00:36<00:00, 16.58it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.29it/s]
+                   all       1185       4186     0.0286     0.0447    0.00974    0.00204
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      7/150       1.3G      1.876      1.523       1.65         32        640: 100%|██████████| 604/604 [00:37<00:00, 16.01it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.43it/s]
+                   all       1185       4186      0.164     0.0532     0.0128    0.00316
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      8/150       1.3G      1.835       1.46      1.621         27        640: 100%|██████████| 604/604 [00:37<00:00, 16.16it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.36it/s]
+                   all       1185       4186       0.29     0.0509     0.0145    0.00331
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      9/150       1.3G      1.807       1.42      1.596         21        640: 100%|██████████| 604/604 [00:37<00:00, 15.91it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.25it/s]
+                   all       1185       4186      0.154     0.0488    0.00962    0.00236
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     10/150       1.3G       1.79      1.388      1.576         21        640: 100%|██████████| 604/604 [00:38<00:00, 15.89it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.19it/s]
+                   all       1185       4186      0.169     0.0521     0.0135    0.00328
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     11/150       1.3G      1.759      1.371       1.57         42        640: 100%|██████████| 604/604 [00:36<00:00, 16.51it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.23it/s]
+                   all       1185       4186      0.164     0.0483     0.0128    0.00297
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     12/150       1.3G      1.748      1.344      1.558         29        640: 100%|██████████| 604/604 [00:36<00:00, 16.37it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.29it/s]
+                   all       1185       4186      0.169     0.0443     0.0112    0.00258
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     13/150       1.3G       1.75      1.331      1.551         18        640: 100%|██████████| 604/604 [00:36<00:00, 16.35it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.36it/s]
+                   all       1185       4186      0.256     0.0505     0.0124    0.00279
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     14/150       1.3G      1.734      1.295      1.533         25        640: 100%|██████████| 604/604 [00:38<00:00, 15.78it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.29it/s]
+                   all       1185       4186      0.161     0.0498      0.012    0.00277
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     15/150       1.3G      1.713      1.291      1.517         13        640: 100%|██████████| 604/604 [00:36<00:00, 16.40it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.17it/s]
+                   all       1185       4186       0.28     0.0445     0.0104    0.00223
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     16/150       1.3G      1.703      1.282       1.52         16        640: 100%|██████████| 604/604 [00:36<00:00, 16.33it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.17it/s]
+                   all       1185       4186       0.28     0.0439     0.0125    0.00282
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     17/150       1.3G      1.695      1.259      1.515         24        640: 100%|██████████| 604/604 [00:37<00:00, 16.09it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.43it/s]
+                   all       1185       4186      0.248     0.0379    0.00912    0.00207
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     18/150       1.3G      1.705      1.267      1.512         20        640: 100%|██████████| 604/604 [00:37<00:00, 16.14it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.31it/s]
+                   all       1185       4186      0.211     0.0454     0.0135    0.00304
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     19/150       1.3G      1.686      1.255      1.503         38        640: 100%|██████████| 604/604 [00:37<00:00, 16.19it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 13.62it/s]
+                   all       1185       4186      0.203     0.0431    0.00904    0.00197
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     20/150      1.38G      1.662      1.229      1.495         36        640: 100%|██████████| 604/604 [00:37<00:00, 16.22it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 12.66it/s]
+                   all       1185       4186      0.168     0.0487     0.0138    0.00318
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     21/150      1.38G      1.661      1.214      1.487         36        640: 100%|██████████| 604/604 [00:36<00:00, 16.75it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:06<00:00, 12.44it/s]
+                   all       1185       4186      0.158     0.0495     0.0222    0.00344
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     22/150      1.38G      1.662      1.216       1.48         18        640: 100%|██████████| 604/604 [00:35<00:00, 16.92it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 13.19it/s]
+                   all       1185       4186      0.187     0.0472     0.0163    0.00341
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     23/150      1.38G      1.648      1.205      1.483         47        640: 100%|██████████| 604/604 [00:35<00:00, 16.85it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 12.67it/s]
+                   all       1185       4186      0.208     0.0451     0.0104    0.00236
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     24/150      1.38G      1.641      1.199      1.474         43        640: 100%|██████████| 604/604 [00:35<00:00, 16.97it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 12.56it/s]
+                   all       1185       4186      0.277     0.0425     0.0109    0.00243
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     25/150      1.38G      1.642      1.193      1.477         27        640: 100%|██████████| 604/604 [00:36<00:00, 16.69it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 12.79it/s]
+                   all       1185       4186      0.184     0.0562     0.0206    0.00447
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     26/150      1.38G      1.637      1.179      1.468         20        640: 100%|██████████| 604/604 [00:36<00:00, 16.37it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:06<00:00, 12.16it/s]
+                   all       1185       4186      0.179     0.0608     0.0491     0.0105
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     27/150      1.38G      1.625      1.174      1.454         36        640: 100%|██████████| 604/604 [00:35<00:00, 16.83it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 12.60it/s]
+                   all       1185       4186      0.184     0.0391     0.0105    0.00188
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     28/150      1.38G      1.619      1.163      1.454         31        640: 100%|██████████| 604/604 [00:37<00:00, 16.30it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 13.24it/s]
+                   all       1185       4186      0.184     0.0459     0.0154    0.00343
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     29/150      1.38G      1.619      1.151      1.451         33        640: 100%|██████████| 604/604 [00:37<00:00, 16.29it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 13.85it/s]
+                   all       1185       4186      0.118     0.0689     0.0422    0.00858
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     30/150      1.38G      1.597      1.142      1.439         10        640: 100%|██████████| 604/604 [00:38<00:00, 15.84it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.20it/s]
+                   all       1185       4186     0.0811     0.0878     0.0277    0.00422
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     31/150      1.38G      1.578      1.125      1.433         47        640: 100%|██████████| 604/604 [00:40<00:00, 15.07it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.45it/s]
+                   all       1185       4186      0.238     0.0513     0.0179    0.00391
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     32/150      1.38G      1.596       1.14      1.436         16        640: 100%|██████████| 604/604 [00:37<00:00, 16.21it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.41it/s]
+                   all       1185       4186     0.0707     0.0864     0.0297    0.00626
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     33/150      1.38G      1.596      1.124      1.427         33        640: 100%|██████████| 604/604 [00:37<00:00, 15.92it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.23it/s]
+                   all       1185       4186     0.0889     0.0595     0.0159    0.00298
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     34/150      1.38G      1.576      1.108      1.427         11        640: 100%|██████████| 604/604 [00:38<00:00, 15.49it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.30it/s]
+                   all       1185       4186      0.158     0.0493     0.0214    0.00472
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     35/150      1.38G      1.594      1.136       1.44         16        640: 100%|██████████| 604/604 [00:38<00:00, 15.53it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.36it/s]
+                   all       1185       4186     0.0494     0.0542     0.0176    0.00373
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     36/150      1.38G      1.591      1.126      1.439         33        640: 100%|██████████| 604/604 [00:38<00:00, 15.62it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.22it/s]
+                   all       1185       4186     0.0376     0.0523     0.0132    0.00278
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     37/150      1.38G      1.568      1.129      1.432         13        640: 100%|██████████| 604/604 [00:38<00:00, 15.83it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.43it/s]
+                   all       1185       4186      0.173     0.0495     0.0176    0.00397
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     38/150      1.38G       1.56      1.116      1.419         33        640: 100%|██████████| 604/604 [00:37<00:00, 15.94it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.42it/s]
+                   all       1185       4186     0.0522     0.0514     0.0148    0.00328
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     39/150      1.38G      1.577        1.1      1.425         41        640: 100%|██████████| 604/604 [00:37<00:00, 16.10it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.31it/s]
+                   all       1185       4186     0.0632     0.0887     0.0263     0.0055
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     40/150      1.38G      1.561      1.108      1.416         35        640: 100%|██████████| 604/604 [00:38<00:00, 15.81it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 75/75 [00:05<00:00, 14.39it/s]
+                   all       1185       4186     0.0564     0.0542     0.0166    0.00343
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     41/150      1.38G      1.567      1.084      1.406         39        640:  49%|████▉     | 297/604 [00:20<00:18, 16.43it/s]
